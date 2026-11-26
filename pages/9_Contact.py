@@ -1,4 +1,4 @@
-import re, smtplib, urllib.parse
+import os, re, smtplib, urllib.parse
 from email.message import EmailMessage
 import streamlit as st
 from utils import ui
@@ -9,6 +9,7 @@ D = ui.DEV
 with st.form("contact"):
     name = st.text_input("Name *")
     email = st.text_input("Email *")
+    subject = st.text_input("Subject *")
     msg = st.text_area("Message *", height=160)
     ok = st.form_submit_button("Send", type="primary")
 
@@ -18,6 +19,8 @@ if ok:
         errs.append("Please enter your name.")
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email.strip()):
         errs.append("Please enter a valid email address.")
+    if len(subject.strip()) < 3:
+        errs.append("Please enter a subject (at least 3 characters).")
     if len(msg.strip()) < 10:
         errs.append("Message must be at least 10 characters.")
 
@@ -25,20 +28,43 @@ if ok:
         for e in errs:
             st.error(e)
     else:
+        full_subject = f"[LatticeLab] {subject.strip()} – from {name.strip()}"
         smtp_ok = False
         try:
-            s = st.secrets["smtp"]
-            host = str(s.get("host", "smtp.gmail.com")).strip()
-            port = int(s.get("port", 465))
-            user = str(s["user"]).strip()
-            pwd = str(s["password"]).replace(" ", "").strip()  # Gmail app passwords are shown with spaces
+            try:
+                s = dict(st.secrets["smtp"])  # preferred: [smtp] section
+            except Exception:
+                s = {}
+
+            def pick(key, default=None):
+                # 1) [smtp] section  2) flat secret like SMTP_USER  3) flat lowercase key  4) environment variable
+                for src in (
+                    s.get(key),
+                    st.secrets.get(f"SMTP_{key.upper()}"),
+                    st.secrets.get(key),
+                    os.environ.get(f"SMTP_{key.upper()}"),
+                ):
+                    if src not in (None, ""):
+                        return src
+                return default
+
+            host = str(pick("host", "smtp.gmail.com")).strip()
+            port = int(pick("port", 465))
+            user = pick("user")
+            pwd = pick("password")
+            if not user or not pwd:
+                raise KeyError("smtp user/password")
+            user = str(user).strip()
+            pwd = str(pwd).replace(" ", "").strip()  # Gmail app passwords are shown with spaces
 
             m = EmailMessage()
-            m["Subject"] = f"LatticeLab message from {name.strip()}"
+            m["Subject"] = full_subject
             m["From"] = user
             m["To"] = D["email"]
             m["Reply-To"] = email.strip()
-            m.set_content(f"From: {name.strip()} <{email.strip()}>\n\n{msg.strip()}")
+            m.set_content(
+                f"Name: {name.strip()}\nEmail: {email.strip()}\nSubject: {subject.strip()}\n\n{msg.strip()}"
+            )
 
             if port == 465:  # implicit SSL
                 with smtplib.SMTP_SSL(host, port, timeout=20) as srv:
@@ -52,8 +78,8 @@ if ok:
 
             st.success("Message sent – thank you!")
             smtp_ok = True
-        except KeyError as e:
-            st.warning(f"Missing secret {e}. Secrets must be under an [smtp] section with host, port, user, password.")
+        except KeyError:
+            st.warning(f"SMTP user/password not found. Secret keys the app can see: {list(st.secrets.keys())}")
         except smtplib.SMTPAuthenticationError:
             st.warning("SMTP login failed. Use a Gmail App Password (not your normal password); 2-Step Verification must be on.")
         except Exception as e:
@@ -61,7 +87,7 @@ if ok:
 
         if not smtp_ok:
             url = (
-                f"mailto:{D['email']}?subject={urllib.parse.quote('LatticeLab message from ' + name)}"
+                f"mailto:{D['email']}?subject={urllib.parse.quote(full_subject)}"
                 f"&body={urllib.parse.quote(msg + chr(10) + chr(10) + '— ' + name + ' (' + email + ')')}"
             )
             st.info("Direct sending didn't work, so use the button below to send from your mail app.")
