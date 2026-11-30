@@ -4,7 +4,7 @@
 
 **Interactive option-pricing lab: binomial & trinomial trees, Greeks, delta hedging, Asian options and explainability.**
 
-![Python](https://img.shields.io/badge/python-3.11-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B) ![Plotly](https://img.shields.io/badge/Plotly-charts-3F4F75) ![Docker](https://img.shields.io/badge/Docker-ready-2496ED) ![Tests](https://img.shields.io/badge/tests-10%20passing-brightgreen) ![License](https://img.shields.io/badge/license-MIT-green)
+![Python](https://img.shields.io/badge/python-3.11-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B) ![Plotly](https://img.shields.io/badge/Plotly-charts-3F4F75) ![Docker](https://img.shields.io/badge/Docker-ready-2496ED) ![Tests](https://img.shields.io/badge/tests-34%20passing-brightgreen) ![License](https://img.shields.io/badge/license-MIT-green)
 
 ![Home screenshot](assets/screenshot_home.png)
 </div>
@@ -19,6 +19,13 @@
 - **Ask the Model** – built-in assistant (no API key)
 - **Learn**, **Research Report** (embedded PDF), **15-slide Presentation** (PPTX/PDF), **About**, **Contact**, **Documentation**
 - Responsive, light/dark friendly UI; prominent educational disclaimer on every page
+
+### 🆕 v1.1 additions
+- **🌍 Market Hub** – cascading dropdowns (Segment → Country → Market/Firm) over a 100-entry registry (30 exchanges + 70 brokerage firms, `data/markets_registry.csv`); live data with automatic Demo fallback; *Fetch fresh data* and *Reset* buttons; one-click simulation on the pricing model; live option-chain vs model check; CSV export.
+- **🔌 Multi-provider data layer** – Yahoo Finance (free), Alpaca, Polygon, Twelve Data, FRED; keys come from `.streamlit/secrets.toml` / env vars and are never displayed (`api/providers.py`, `utils/config.py`).
+- **🤖 AI Assistant** on every page (sidebar) – knows the current page, market and inputs; explains in plain language; offline guide mode by default, AI mode with an `[llm]` key (`utils/assistant.py`).
+- **🎨 Refreshed design layer** (`utils/ui.py`) – badges, status banners, entity cards, accessible focus states, reduced-motion support.
+- Secrets template: `streamlit_config/secrets.toml.example` → copy to `.streamlit/secrets.toml`.
 
 > ℹ️ This is a quantitative-finance project, **not supervised ML**: there is no dataset, so accuracy/F1/RMSE do not apply. Quality is measured by error vs Black–Scholes, parity residuals and no-arbitrage bounds.
 

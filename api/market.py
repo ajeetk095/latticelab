@@ -41,3 +41,28 @@ def demo_history(S0=100.0, sigma=0.25, days=126, seed=11):
 def realised_vol(df, window=30):
     r = np.log(df["Close"]).diff().dropna()
     return float(r.tail(window).std() * np.sqrt(252))
+
+
+# ---------------------------------------------------------------------------------------------
+# v1.1 - multi-provider layer used by the Market Hub (see api/providers.py for the connectors).
+# ``nonce`` is part of the cache key: the "Fetch fresh data" button bumps it to bypass the cache.
+# ---------------------------------------------------------------------------------------------
+from api import providers  # noqa: E402
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def get_market_data(ticker: str, alt_ticker: str, period: str, source: str, nonce: int = 0):
+    """-> providers.FetchResult (always returns data; falls back to a clearly flagged demo series)."""
+    return providers.fetch_best(ticker, alt_ticker, period, source)
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def get_risk_free_any(nonce: int = 0):
+    """-> (rate | None, label, error | None): FRED 3M Treasury if keyed, else Yahoo ^IRX."""
+    return providers.fetch_risk_free()
+
+
+@st.cache_data(ttl=600, show_spinner=False)
+def get_option_chain(ticker: str, nonce: int = 0):
+    """-> (dict | None, error | None): nearest-expiry option chain from Yahoo (US-listed / index options only)."""
+    return providers.fetch_option_chain(ticker)

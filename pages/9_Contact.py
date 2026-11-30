@@ -101,7 +101,7 @@ if ok:
 
             smtp_ok = True
         except KeyError:
-            st.warning(f"SMTP user/password not found. Secret keys the app can see: {list(st.secrets.keys())}")
+            st.warning("SMTP user/password not found in the app secrets (see streamlit_config/secrets.toml.example).")
         except smtplib.SMTPAuthenticationError:
             st.warning("SMTP login failed. Use a Gmail App Password (not your normal password); 2-Step Verification must be on.")
         except Exception as e:

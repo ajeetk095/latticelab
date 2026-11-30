@@ -7,3 +7,4 @@ altair>=5.2
 yfinance>=0.2.40
 python-pptx>=0.6.23
 pytest>=8
+requests>=2.31

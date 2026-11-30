@@ -1,6 +1,7 @@
 """Shared UI helpers: branding, CSS, disclaimer, KPI cards, common widgets."""
 from __future__ import annotations
 import base64
+import html as _html
 from pathlib import Path
 import streamlit as st
 
@@ -52,10 +53,50 @@ div[data-testid="stSidebarNav"] {{ padding-top: .5rem; }}
 </style>
 """
 
+CSS_V2 = """
+<style>
+/* ===== LatticeLab design layer v1.1 (additive; theme-aware: uses translucent tints, inherits text colour) ===== */
+html, body, [class*="st-"] { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.hero { box-shadow: 0 10px 30px -12px rgba(45,27,105,.55); position: relative; overflow: hidden; }
+.hero::after { content:""; position:absolute; right:-60px; top:-60px; width:220px; height:220px; border-radius:50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.22), rgba(255,255,255,0) 70%); pointer-events:none; }
+.kpi { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+.kpi:hover { transform: translateY(-2px); border-color: var(--acc); box-shadow: 0 8px 22px -14px var(--acc); }
+.card { transition: border-color .15s ease; } .card:hover { border-color: var(--acc2); }
+.section-title { margin:1.2rem 0 .2rem 0; font-size:1.15rem; font-weight:700; letter-spacing:-.01em; }
+.section-sub { opacity:.7; font-size:.88rem; margin:0 0 .6rem 0; }
+.badge { display:inline-block; padding:.12rem .6rem; border-radius:999px; font-size:.74rem; font-weight:600; margin:0 .3rem .3rem 0;
+  border:1px solid rgba(128,128,160,.35); background:rgba(128,128,160,.12); white-space:nowrap; }
+.badge.live { background:rgba(0,184,148,.16); border-color:rgba(0,184,148,.55); color:#00a383; }
+.badge.demo { background:rgba(253,203,110,.22); border-color:rgba(225,160,20,.6); color:#b07800; }
+.badge.ok   { background:rgba(0,184,148,.12); border-color:rgba(0,184,148,.45); color:#00a383; }
+.badge.off  { opacity:.65; }
+.badge.err  { background:rgba(253,121,168,.16); border-color:rgba(253,121,168,.6); color:#d6336c; }
+.badge.info { background:rgba(108,92,231,.14); border-color:rgba(108,92,231,.5); color:var(--acc); }
+.entity { border:1px solid rgba(128,128,160,.28); border-radius:18px; padding:1.1rem 1.3rem; margin:.6rem 0 1rem 0;
+  background:linear-gradient(135deg, rgba(108,92,231,.10), rgba(0,206,201,.07)); }
+.entity h3 { margin:.1rem 0 .15rem 0; letter-spacing:-.01em; }
+.entity .meta { font-size:.88rem; opacity:.82; margin:.15rem 0; }
+.banner { border-radius:12px; padding:.7rem 1rem; margin:.4rem 0 .8rem 0; font-size:.9rem; border:1px solid rgba(128,128,160,.3); }
+.banner.live { background:rgba(0,184,148,.10); border-color:rgba(0,184,148,.45); }
+.banner.demo { background:rgba(253,203,110,.16); border-color:rgba(225,160,20,.55); }
+.banner.warn { background:rgba(253,121,168,.10); border-color:rgba(253,121,168,.5); }
+.banner.info { background:rgba(108,92,231,.09); border-color:rgba(108,92,231,.4); }
+.stButton > button, .stDownloadButton > button, .stLinkButton > a { border-radius:10px; font-weight:600; }
+.stTabs [data-baseweb="tab-list"] { gap:.25rem; flex-wrap:wrap; }
+.stTabs [data-baseweb="tab"] { border-radius:10px 10px 0 0; padding:.45rem .9rem; }
+[data-testid="stSidebar"] { border-right:1px solid rgba(128,128,160,.22); }
+:focus-visible { outline:2px solid var(--acc) !important; outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .kpi, .card { transition:none !important; } .kpi:hover { transform:none; } }
+@media (max-width: 700px) { .block-container { padding-left:1rem; padding-right:1rem; } .entity { padding:.9rem; } }
+</style>
+"""
+
 
 def setup(page_title: str | None = None):
     """Inject CSS; call at the top of every page."""
     st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(CSS_V2, unsafe_allow_html=True)
 
 
 def hero(title, subtitle, extra=""):
@@ -104,8 +145,42 @@ def param_sidebar(prefix="g", defaults=None, show_N=True):
         sg = st.slider("Volatility σ (%)", 1.0, 120.0, d["sigma"], 1.0, key=f"{prefix}_sg") / 100
         T = st.slider("Maturity T (years)", 0.05, 5.0, d["T"], 0.05, key=f"{prefix}_T")
         N = st.slider("Tree steps N", 3, 500, d["N"], 1, key=f"{prefix}_N") if show_N else d["N"]
+    st.session_state["_last_inputs"] = dict(S0=S0, K=K, r=r, sigma=sg, T=T, N=N)   # read by the AI assistant (dynamic scope)
     return S0, K, r, sg, T, N
 
 
 def fmt(x, n=4):
     return f"{x:,.{n}f}"
+
+
+# ---------------------------------------------------------------------------------------------
+# v1.1 helpers (all user/registry-supplied text is HTML-escaped)
+# ---------------------------------------------------------------------------------------------
+def esc(x) -> str:
+    return _html.escape(str(x), quote=True)
+
+
+def badge(text, kind="") -> str:
+    return f'<span class="badge {esc(kind)}">{esc(text)}</span>'
+
+
+def section(title, subtitle=""):
+    sub = f'<p class="section-sub">{esc(subtitle)}</p>' if subtitle else ""
+    st.markdown(f'<div class="section-title">{esc(title)}</div>{sub}', unsafe_allow_html=True)
+
+
+def banner(kind, title, body=""):
+    """kind: live | demo | warn | info"""
+    st.markdown(f'<div class="banner {esc(kind)}"><b>{esc(title)}</b> {esc(body)}</div>', unsafe_allow_html=True)
+
+
+def entity_card(row: dict, extra_badges=()):
+    """Header card for a selected market / firm (row = registry record)."""
+    b = [badge(row.get("segment", ""), "info"), badge(row.get("country", "")), badge(row.get("group", ""))]
+    if row.get("proxy_type"):
+        b.append(badge(row["proxy_type"]))
+    b += list(extra_badges)
+    notes = f'<div class="meta">{esc(row["notes"])}</div>' if row.get("notes") else ""
+    api = f'<div class="meta">🔌 Official API: {esc(row["broker_api"])} <i>(not bundled - add a connector in <code>api/providers.py</code>)</i></div>' if row.get("broker_api") and row.get("connector") != "alpaca" else ""
+    st.markdown(f'<div class="entity"><h3>{esc(row["name"])}</h3><div>{"".join(b)}</div>'
+                f'<div class="meta"><b>Products:</b> {esc(row.get("products", ""))}</div>{notes}{api}</div>', unsafe_allow_html=True)

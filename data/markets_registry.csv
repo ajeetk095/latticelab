@@ -1,0 +1,101 @@
+id,rank,segment,group,name,short,country,products,ticker,ticker_label,alt_ticker,proxy_type,connector,broker_api,notes
+1,1,Exchange,Options & derivatives exchange,Cboe Global Markets,Cboe,USA,SPX/VIX index options; equity & ETF options,^GSPC,S&P 500 index (SPX options underlying),SPY,Flagship index,yahoo,,"Includes CBOE, C2, EDGX, BZX. Largest pure-play options exchange group."
+2,2,Exchange,Options & derivatives exchange,CME Group,CME,USA,"Options on futures: equity index, rates, energy, metals, agriculture",ES=F,E-mini S&P 500 futures,,Flagship index,yahoo,,"Includes CME, CBOT, NYMEX, COMEX."
+3,3,Exchange,Options & derivatives exchange,National Stock Exchange of India,NSE,India,Nifty 50 / Bank Nifty index options; stock options,^NSEI,Nifty 50 index,,Flagship index,yahoo,,Largest derivatives exchange by contract volume (FIA).
+4,4,Exchange,Options & derivatives exchange,"B3 (Brasil, Bolsa, Balcão)",B3,Brazil,"Equity, index, FX and rates derivatives",^BVSP,Ibovespa index,,Flagship index,yahoo,,Dominant Latin American derivatives market.
+5,5,Exchange,Options & derivatives exchange,Bombay Stock Exchange,BSE,India,Sensex / Bankex index options; equity options,^BSESN,S&P BSE Sensex,,Flagship index,yahoo,,Major hub for Indian equity options.
+6,6,Exchange,Options & derivatives exchange,Intercontinental Exchange,ICE,USA,Energy & softs futures/options; NYSE American and NYSE Arca equity options,^NYA,NYSE Composite (broad-market proxy),,Broad-market proxy,yahoo,,Includes NYSE American and NYSE Arca options.
+7,7,Exchange,Options & derivatives exchange,"Nasdaq, Inc.",Nasdaq,USA,"Equity & index options (PHLX, ISE, GEMX, MRX, BX)",^NDX,Nasdaq-100 (NDX options underlying),QQQ,Flagship index,yahoo,,"Includes Nasdaq PHLX, ISE, GEMX, MRX and BX options markets."
+8,8,Exchange,Options & derivatives exchange,Eurex Exchange,Eurex,Germany,"Euro STOXX 50, DAX and single-stock options; Bund futures options",^STOXX50E,EURO STOXX 50,,Flagship index,yahoo,,Part of Deutsche Börse; Europe's leading derivatives market. DAX = ^GDAXI.
+9,9,Exchange,Options & derivatives exchange,Korea Exchange,KRX,South Korea,KOSPI 200 index options; stock options,^KS200,KOSPI 200,,Flagship index,yahoo,,Major hub for KOSPI 200 options.
+10,10,Exchange,Options & derivatives exchange,Japan Exchange Group,JPX,Japan,Nikkei 225 and TOPIX options,^N225,Nikkei 225,,Flagship index,yahoo,,"Includes Osaka Exchange (OSE), historic home of Nikkei options."
+11,11,Exchange,Options & derivatives exchange,Hong Kong Exchanges and Clearing,HKEX,Hong Kong,Hang Seng index and stock options,^HSI,Hang Seng Index,,Flagship index,yahoo,,Leading Asian derivatives hub.
+12,12,Exchange,Options & derivatives exchange,Shanghai Futures Exchange,SHFE,China,Metals & energy futures and options,HG=F,COMEX copper futures (global proxy for SHFE copper),,Commodity proxy,yahoo,,No free SHFE feed; a global futures contract stands in as a proxy.
+13,13,Exchange,Options & derivatives exchange,Dalian Commodity Exchange,DCE,China,"Agricultural, iron-ore & chemical futures and options",ZS=F,CBOT soybean futures (global proxy),,Commodity proxy,yahoo,,No free DCE feed; a global futures contract stands in as a proxy.
+14,14,Exchange,Options & derivatives exchange,Zhengzhou Commodity Exchange,ZCE,China,Agricultural & chemical futures and options,CT=F,ICE cotton futures (global proxy),,Commodity proxy,yahoo,,No free ZCE feed; a global futures contract stands in as a proxy.
+15,15,Exchange,Options & derivatives exchange,Euronext Derivatives,Euronext,Netherlands,Index & single-stock derivatives (incl. IDEM in Italy),^N100,Euronext 100,,Broad-market proxy,yahoo,,"Pan-European market (FR, NL, BE, PT, IT, IE, NO)."
+16,16,Exchange,Options & derivatives exchange,Multi Commodity Exchange of India,MCX,India,"Commodity futures and options (gold, silver, crude, base metals)",GC=F,COMEX gold futures (global proxy for MCX gold),,Commodity proxy,yahoo,,No free MCX feed; a global futures contract stands in as a proxy.
+17,17,Exchange,Options & derivatives exchange,Moscow Exchange,MOEX,Russia,"Equity, index, FX and commodity derivatives",,,,Unmapped,none,,No free international feed is mapped; access may be restricted by sanctions or data licences. Enter a ticker manually or use Demo mode.
+18,18,Exchange,Options & derivatives exchange,TMX Group / Montréal Exchange,TMX / MX,Canada,"S&P/TSX index, equity and interest-rate derivatives",^GSPTSE,S&P/TSX Composite (broad-market proxy),,Broad-market proxy,yahoo,,Primary Canadian derivatives market.
+19,19,Exchange,Options & derivatives exchange,Singapore Exchange,SGX,Singapore,Asian index and currency derivatives,^STI,Straits Times Index,,Broad-market proxy,yahoo,,Key hub for Asian index and currency derivatives.
+20,20,Exchange,Options & derivatives exchange,Australian Securities Exchange,ASX,Australia,Equity and index options (S&P/ASX 200),^AXJO,S&P/ASX 200,,Flagship index,yahoo,,Dominant in Australia/New Zealand equity and index options.
+21,21,Exchange,Options & derivatives exchange,Borsa Istanbul,BIST,Turkey,VİOP futures and options,XU100.IS,BIST 100,,Flagship index,yahoo,,
+22,22,Exchange,Options & derivatives exchange,Taiwan Futures Exchange,TAIFEX,Taiwan,TAIEX index options and futures,^TWII,TAIEX,,Flagship index,yahoo,,
+23,23,Exchange,Options & derivatives exchange,MATba ROFEX,MATba ROFEX,Argentina,"Agricultural, FX and index futures and options",^MERV,S&P Merval,,Broad-market proxy,yahoo,,Leading South American futures and options market.
+24,24,Exchange,Options & derivatives exchange,JSE Limited,JSE,South Africa,"Equity, index, currency and commodity derivatives",^J203.JO,FTSE/JSE All Share (broad-market proxy),,Broad-market proxy,yahoo,,Largest exchange in Africa.
+25,25,Exchange,Options & derivatives exchange,China Financial Futures Exchange,CFFEX,China,CSI 300 / SSE 50 / CSI 1000 index options; bond futures,000300.SS,CSI 300,,Flagship index,yahoo,,
+26,26,Exchange,Options & derivatives exchange,Thailand Futures Exchange,TFEX,Thailand,SET50 index futures and options,^SET.BK,SET Index (broad-market proxy),,Broad-market proxy,yahoo,,
+27,27,Exchange,Options & derivatives exchange,London Metal Exchange,LME,UK,Base-metal options,HG=F,COMEX copper futures (global proxy; LME has no free feed),,Commodity proxy,yahoo,,Global benchmark for metal options.
+28,28,Exchange,Options & derivatives exchange,Miami International Holdings,MIAX,USA,"Equity & index options (MIAX, MIAX Pearl, MIAX Emerald)",^GSPC,S&P 500 index (broad-market proxy),SPY,Broad-market proxy,yahoo,,
+29,29,Exchange,Options & derivatives exchange,Mexican Derivatives Exchange,MexDer,Mexico,"IPC index, FX and rate derivatives",^MXX,S&P/BMV IPC,,Flagship index,yahoo,,
+30,30,Exchange,Options & derivatives exchange,Dubai Gold & Commodities Exchange,DGCX,UAE,Gold and currency futures and options,GC=F,COMEX gold futures (global proxy),,Commodity proxy,yahoo,,No free DGCX feed; a global futures contract stands in as a proxy.
+31,31,Brokerage,North America,Interactive Brokers (IBKR),IBKR,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,IBKR TWS / Client Portal API,Direct global access to 30+ options market centers.
+32,32,Brokerage,North America,Charles Schwab,Schwab,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,Schwab Trader API,Includes the thinkorswim platform.
+33,33,Brokerage,North America,Fidelity Investments,Fidelity,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,Research-driven options traders.
+34,34,Brokerage,North America,tastytrade,tastytrade,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,tastytrade API,Built specifically for active options strategies.
+35,35,Brokerage,North America,E*TRADE (by Morgan Stanley),E*TRADE,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,E*TRADE API,Options chains and analytics.
+36,36,Brokerage,North America,Robinhood,Robinhood,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,Popularised commission-free retail options trading.
+37,37,Brokerage,North America,Webull,Webull,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,Casual and advanced retail options traders.
+38,38,Brokerage,North America,Ally Invest,Ally Invest,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,User-friendly with competitive pricing.
+39,39,Brokerage,North America,Firstrade,Firstrade,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,Known for $0 commission options trades.
+40,40,Brokerage,North America,TradeStation,TradeStation,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,TradeStation API,Advanced charting and algorithmic options trading.
+41,41,Brokerage,North America,Merrill Edge,Merrill Edge,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,Integrated with Bank of America.
+42,42,Brokerage,North America,Vanguard,Vanguard,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,"Conservative, long-term options strategies."
+43,43,Brokerage,North America,J.P. Morgan Self-Directed Investing,JPM Self-Directed,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+44,44,Brokerage,North America,SoFi Active Investing,SoFi,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+45,45,Brokerage,North America,Public.com,Public,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+46,46,Brokerage,North America,Moomoo (US entity),Moomoo US,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,Futu/Moomoo OpenAPI,US entity of Futu; see also #72.
+47,47,Brokerage,North America,CenterPoint Securities,CenterPoint,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,Favoured by day traders and short sellers.
+48,48,Brokerage,North America,TradeZero,TradeZero,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+49,49,Brokerage,North America,Lightspeed Trading,Lightspeed,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,Ultra-low latency for professional traders.
+50,50,Brokerage,North America,Cobra Trading,Cobra,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+51,51,Brokerage,North America,Zacks Trade,Zacks Trade,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+52,52,Brokerage,North America,National Securities Corporation (NSC),NSC,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+53,53,Brokerage,North America,SpeedTrader,SpeedTrader,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+54,54,Brokerage,North America,Alpaca Markets,Alpaca,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,alpaca,Alpaca Market Data & Trading API,API-first brokerage for automated trading. Official market-data API is wired into this app (configure [alpaca]).
+55,55,Brokerage,North America,Capital One Investing,Capital One,USA,Options access (retail/professional),^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+56,56,Brokerage,Europe & UK,IG Group,IG,UK,Options access (retail/professional),^FTSE,FTSE 100 — home-market proxy,,Home-market proxy,yahoo,IG REST/streaming API,Leading UK CFD and options provider.
+57,57,Brokerage,Europe & UK,Saxo Bank,Saxo,Denmark,Options access (retail/professional),^OMXC25,OMX Copenhagen 25 — home-market proxy,,Home-market proxy,yahoo,Saxo OpenAPI,Premium global multi-asset platform.
+58,58,Brokerage,Europe & UK,DEGIRO,DEGIRO,Netherlands,Options access (retail/professional),^AEX,AEX index — home-market proxy,,Home-market proxy,yahoo,,Low-cost access to European options markets.
+59,59,Brokerage,Europe & UK,Trading 212,Trading 212,UK,Options access (retail/professional),^FTSE,FTSE 100 — home-market proxy,,Home-market proxy,yahoo,,Popular retail platform in the UK/EU.
+60,60,Brokerage,Europe & UK,eToro,eToro,Israel,Options access (retail/professional),^TA125.TA,TA-125 — home-market proxy,,Home-market proxy,yahoo,,Social trading and simplified derivatives.
+61,61,Brokerage,Europe & UK,Plus500,Plus500,Israel,Options access (retail/professional),^TA125.TA,TA-125 — home-market proxy,,Home-market proxy,yahoo,,Global CFD and options platform.
+62,62,Brokerage,Europe & UK,XTB (X-Trade Brokers),XTB,Poland,Options access (retail/professional),WIG20.WA,WIG20 — home-market proxy,,Home-market proxy,yahoo,,
+63,63,Brokerage,Europe & UK,CMC Markets,CMC Markets,UK,Options access (retail/professional),^FTSE,FTSE 100 — home-market proxy,,Home-market proxy,yahoo,,
+64,64,Brokerage,Europe & UK,Swissquote,Swissquote,Switzerland,Options access (retail/professional),^SSMI,Swiss Market Index — home-market proxy,,Home-market proxy,yahoo,,
+65,65,Brokerage,Europe & UK,Fineco Bank,Fineco,Italy,Options access (retail/professional),FTSEMIB.MI,FTSE MIB — home-market proxy,,Home-market proxy,yahoo,,
+66,66,Brokerage,Europe & UK,Lynx Broker,Lynx,Netherlands,Options access (retail/professional),^AEX,AEX index — home-market proxy,,Home-market proxy,yahoo,,
+67,67,Brokerage,Europe & UK,CapTrader,CapTrader,Germany,Options access (retail/professional),^GDAXI,DAX — home-market proxy,,Home-market proxy,yahoo,,
+68,68,Brokerage,Europe & UK,BUX,BUX,Netherlands,Options access (retail/professional),^AEX,AEX index — home-market proxy,,Home-market proxy,yahoo,,
+69,69,Brokerage,Europe & UK,Freedom24,Freedom24,Cyprus,Options access (retail/professional),^STOXX50E,EURO STOXX 50 (euro-area proxy) — home-market proxy,,Home-market proxy,yahoo,,
+70,70,Brokerage,Europe & UK,Interactive Brokers (Europe),IBKR Europe,Ireland,Options access (retail/professional),^STOXX50E,EURO STOXX 50 (euro-area proxy) — home-market proxy,,Home-market proxy,yahoo,IBKR TWS / Client Portal API,Distinctly regulated EU entity of #31.
+71,71,Brokerage,Asia-Pacific,Tiger Brokers,Tiger,Singapore,Options access (retail/professional),^STI,Straits Times Index — home-market proxy,,Home-market proxy,yahoo,Tiger Open API,
+72,72,Brokerage,Asia-Pacific,Futu Holdings (Futu / Moomoo),Futu,Hong Kong,Options access (retail/professional),^HSI,Hang Seng Index — home-market proxy,,Home-market proxy,yahoo,Futu OpenAPI,Parent of Moomoo; see also #46.
+73,73,Brokerage,Asia-Pacific,IC Markets,IC Markets,Australia,Options access (retail/professional),^AXJO,S&P/ASX 200 — home-market proxy,,Home-market proxy,yahoo,,
+74,74,Brokerage,Asia-Pacific,Pepperstone,Pepperstone,Australia,Options access (retail/professional),^AXJO,S&P/ASX 200 — home-market proxy,,Home-market proxy,yahoo,,
+75,75,Brokerage,Asia-Pacific,CommSec,CommSec,Australia,Options access (retail/professional),^AXJO,S&P/ASX 200 — home-market proxy,,Home-market proxy,yahoo,,Largest Australian retail broker.
+76,76,Brokerage,Asia-Pacific,SelfWealth,SelfWealth,Australia,Options access (retail/professional),^AXJO,S&P/ASX 200 — home-market proxy,,Home-market proxy,yahoo,,
+77,77,Brokerage,Asia-Pacific,Stake,Stake,Australia,Options access (retail/professional),^AXJO,S&P/ASX 200 — home-market proxy,,Home-market proxy,yahoo,,
+78,78,Brokerage,Asia-Pacific,Rakuten Securities,Rakuten Sec.,Japan,Options access (retail/professional),^N225,Nikkei 225 — home-market proxy,,Home-market proxy,yahoo,,
+79,79,Brokerage,Asia-Pacific,SBI Securities,SBI Sec.,Japan,Options access (retail/professional),^N225,Nikkei 225 — home-market proxy,,Home-market proxy,yahoo,,
+80,80,Brokerage,Asia-Pacific,Zerodha,Zerodha,India,Options access (retail/professional),^NSEI,Nifty 50 — home-market proxy,,Home-market proxy,yahoo,Kite Connect,Dominant retail broker with access to NSE/BSE options.
+81,81,Brokerage,Asia-Pacific,Upstox,Upstox,India,Options access (retail/professional),^NSEI,Nifty 50 — home-market proxy,,Home-market proxy,yahoo,Upstox API,
+82,82,Brokerage,Asia-Pacific,Angel One,Angel One,India,Options access (retail/professional),^NSEI,Nifty 50 — home-market proxy,,Home-market proxy,yahoo,Angel One SmartAPI,
+83,83,Brokerage,Asia-Pacific,Groww,Groww,India,Options access (retail/professional),^NSEI,Nifty 50 — home-market proxy,,Home-market proxy,yahoo,,
+84,84,Brokerage,Asia-Pacific,PhillipCapital,PhillipCapital,Singapore,Options access (retail/professional),^STI,Straits Times Index — home-market proxy,,Home-market proxy,yahoo,,
+85,85,Brokerage,Asia-Pacific,DBS Vickers,DBS Vickers,Singapore,Options access (retail/professional),^STI,Straits Times Index — home-market proxy,,Home-market proxy,yahoo,,
+86,86,Brokerage,Global institutional & specialised,Goldman Sachs (Marcus Invest / Institutional),Goldman Sachs,USA,Institutional options & structuring,^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+87,87,Brokerage,Global institutional & specialised,Morgan Stanley (Wealth Management & Institutional),Morgan Stanley,USA,Institutional options & structuring,^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+88,88,Brokerage,Global institutional & specialised,UBS (Global Wealth Management),UBS,Switzerland,Institutional options & structuring,^SSMI,Swiss Market Index — home-market proxy,,Home-market proxy,yahoo,,
+89,89,Brokerage,Global institutional & specialised,Bank of America Securities,BofA Securities,USA,Institutional options & structuring,^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+90,90,Brokerage,Global institutional & specialised,Citigroup Global Markets,Citi,USA,Institutional options & structuring,^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+91,91,Brokerage,Global institutional & specialised,Deutsche Bank,Deutsche Bank,Germany,Institutional options & structuring,^GDAXI,DAX — home-market proxy,,Home-market proxy,yahoo,,
+92,92,Brokerage,Global institutional & specialised,BNP Paribas,BNP Paribas,France,Institutional options & structuring,^FCHI,CAC 40 — home-market proxy,,Home-market proxy,yahoo,,
+93,93,Brokerage,Global institutional & specialised,Société Générale,Société Générale,France,Institutional options & structuring,^FCHI,CAC 40 — home-market proxy,,Home-market proxy,yahoo,,
+94,94,Brokerage,Global institutional & specialised,Mirae Asset Securities,Mirae Asset,South Korea,Institutional options & structuring,^KS11,KOSPI — home-market proxy,,Home-market proxy,yahoo,,
+95,95,Brokerage,Global institutional & specialised,Nomura Holdings,Nomura,Japan,Institutional options & structuring,^N225,Nikkei 225 — home-market proxy,,Home-market proxy,yahoo,,
+96,96,Brokerage,Global institutional & specialised,Daiwa Securities,Daiwa,Japan,Institutional options & structuring,^N225,Nikkei 225 — home-market proxy,,Home-market proxy,yahoo,,
+97,97,Brokerage,Global institutional & specialised,Macquarie Group,Macquarie,Australia,Institutional options & structuring,^AXJO,S&P/ASX 200 — home-market proxy,,Home-market proxy,yahoo,,
+98,98,Brokerage,Global institutional & specialised,Jefferies,Jefferies,USA,Institutional options & structuring,^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+99,99,Brokerage,Global institutional & specialised,Cantor Fitzgerald,Cantor,USA,Institutional options & structuring,^GSPC,S&P 500 index — home-market proxy,SPY,Home-market proxy,yahoo,,
+100,100,Brokerage,Global institutional & specialised,Flow Traders,Flow Traders,Netherlands,Institutional options & structuring,^AEX,AEX index — home-market proxy,,Home-market proxy,yahoo,,Proprietary trading firm and market maker in ETPs and options.

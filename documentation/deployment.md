@@ -61,3 +61,5 @@ Open http://localhost:8501.
 ## Checklist
 - [ ] Replace LinkedIn/GitHub URLs in `utils/ui.py`
 - [ ] (Optional) add SMTP secrets for the contact form
+- [ ] (Optional) add provider / LLM keys - see `streamlit_config/secrets.toml.example` (`[alpaca]`, `[polygon]`, `[twelvedata]`, `[fred]`, `[llm]`); on Docker/Render/Railway use the equivalent env vars (e.g. `ALPACA_KEY_ID`)
+- [ ] Verify the Yahoo symbols in `data/markets_registry.csv` for the markets you care about (open Market Hub → pick the market → check the LIVE/DEMO badge)

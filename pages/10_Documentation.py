@@ -3,7 +3,7 @@ from utils import ui
 
 ui.hero("📚 Documentation", "Install, run, understand and deploy LatticeLab.")
 docs = ui.ROOT / "documentation"
-tabs = st.tabs(["Install & usage", "Structure", "Model details", "Data & APIs", "Audit of source project", "Troubleshooting", "Deployment", "FAQ"])
+tabs = st.tabs(["Install & usage", "Structure", "Model details", "Data & APIs", "Audit of source project", "Troubleshooting", "Deployment", "FAQ", "Market Hub & AI (v1.1)"])
 with tabs[0]:
     st.code("git clone <repo-url> && cd latticelab\npython -m venv .venv && source .venv/bin/activate\npip install -r requirements.txt\nstreamlit run app.py", "bash")
     st.write("Run tests: `pytest -q`. Rebuild deck: `python ppt/build_ppt.py`.")
@@ -36,4 +36,12 @@ with tabs[6]:
 with tabs[7]:
     for q, a in [("Why 'AI-powered'?", "Explainability, an assistant and analytics sit on top of a quantitative model; there is no trained ML model."), ("Is it investment advice?", "No.")]:
         with st.expander(q): st.write(a)
+with tabs[8]:
+    st.markdown("""**Market Hub** (`pages/13_Market_Hub.py`) - Segment → Country → Market/Firm dropdowns driven by `data/markets_registry.csv` (30 exchanges + 70 brokerage firms). Edit the CSV to add or re-map entries.
+
+**Data layer** - `api/providers.py`: Yahoo Finance (free), Alpaca, Polygon, Twelve Data, FRED (risk-free rate) and Yahoo option chains. *Auto* tries your keyed providers, then Yahoo, then a clearly flagged Demo series. Keys are read from `.streamlit/secrets.toml` or environment variables (`utils/config.py`) and are never displayed or logged.
+
+**AI assistant** - `utils/assistant.py`, in the sidebar of every page. Offline guide mode by default; add an `[llm]` table to the secrets file to enable AI mode (Anthropic or any OpenAI-compatible endpoint). It only sees a compact context (page, market, inputs, outputs) and declines investment advice.
+
+**Secrets template** - `streamlit_config/secrets.toml.example`. Copy to `.streamlit/secrets.toml` (git-ignored).""")
 ui.disclaimer()

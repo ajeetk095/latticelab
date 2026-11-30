@@ -11,6 +11,9 @@ if c[1].button("📄 View Report", use_container_width=True): st.switch_page("pa
 if c[2].button("🎞️ View Presentation", use_container_width=True): st.switch_page("pages/7_Presentation.py")
 if c[3].button("👤 Connect With Developer", use_container_width=True): st.switch_page("pages/9_Contact.py")
 
+if st.button("🌍 Explore global markets & firms (Market Hub)", use_container_width=True):
+    st.switch_page("pages/13_Market_Hub.py")
+
 st.subheader("Headline results (S₀=K=100, r=5%, σ=20%, T=0.25, N=100)")
 S0, K, r, sg, T, N = 100, 100, .05, .20, .25, 100
 call, put = P.binomial(S0, K, r, sg, T, N, "call"), P.binomial(S0, K, r, sg, T, N, "put")
