@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import os
 
-<<<<<<< HEAD
 # Default risk-free proxy used everywhere a live rate is unavailable (single source of truth).
 DEFAULT_RF = 0.045
 DEFAULT_VOL = 0.20
@@ -23,16 +22,6 @@ LABELS = {"alpaca": "Alpaca", "polygon": "Polygon", "twelvedata": "Twelve Data",
 # Groups used by the UI so that e.g. the Markets page only lists market-data connectors.
 DATA_PROVIDERS = ("alpaca", "polygon", "twelvedata", "fred")
 AI_PROVIDERS = ("openrouter", "nvidia", "llm")
-=======
-REQUIRED = {
-    "alpaca": ("key_id", "secret_key"), "polygon": ("api_key",),
-    "twelvedata": ("api_key",), "fred": ("api_key",), "llm": ("api_key",),
-    "openrouter": ("api_key",), "nvidia": ("api_key",),
-}
-LABELS = {"alpaca": "Alpaca", "polygon": "Polygon", "twelvedata": "Twelve Data",
-          "fred": "FRED (risk-free rate)", "llm": "Legacy LLM", "openrouter": "OpenRouter",
-          "nvidia": "NVIDIA NIM"}
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
 
 
 def _clean(v):
@@ -70,11 +59,6 @@ def is_configured(provider: str) -> bool:
     return all(get(provider, key) for key in REQUIRED.get(provider, ()))
 
 
-<<<<<<< HEAD
 def status(providers=None) -> dict:
     """Which providers have credentials (booleans only - never the values)."""
     return {p: is_configured(p) for p in (providers or REQUIRED)}
-=======
-def status() -> dict:
-    return {provider: is_configured(provider) for provider in REQUIRED}
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8

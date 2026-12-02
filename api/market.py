@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 """Market-data facade: cached, Streamlit-free wrappers around ``api.providers``.
 
 * Successes are cached for minutes; failures / demo fallbacks only for seconds (see ``utils.cache``), so a
@@ -6,9 +5,6 @@
 * ``nonce`` is part of the cache key: bump it (the "Fetch fresh data" button) to bypass the cache.
 * Cached frames are shared - copy before mutating.
 """
-=======
-"""Free, key-less market data with a clearly labelled synthetic fallback."""
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
 from __future__ import annotations
 
 import numpy as np
@@ -22,31 +18,9 @@ OK_TTL, FAIL_TTL = 300, 20          # seconds
 
 @ttl_cache(lambda res: FAIL_TTL if res[0] is None else OK_TTL)
 def get_history(ticker: str, period: str = "6mo"):
-<<<<<<< HEAD
     """Return a cleaned (DataFrame, error) pair (legacy single-source Yahoo helper)."""
     df, err = providers.fetch_yahoo(ticker, period)
     return (df, None) if df is not None else (None, err)
-=======
-    """Return a cleaned (DataFrame, error) pair; invalid quotes become a safe fallback signal."""
-    try:
-        import yfinance as yf
-
-        df = yf.Ticker(ticker).history(period=period, auto_adjust=True)
-        if df is None or df.empty:
-            return None, "No data returned (market closed, bad ticker, or rate limit)."
-        df = df.reset_index()
-        if "Date" not in df or "Close" not in df:
-            return None, "The market feed omitted required Date or Close values."
-        df["Date"] = pd.to_datetime(df["Date"], errors="coerce", utc=True).dt.tz_localize(None)
-        df["Close"] = pd.to_numeric(df["Close"], errors="coerce")
-        df = df.replace([np.inf, -np.inf], np.nan).dropna(subset=["Date", "Close"])
-        df = df[df["Close"] > 0].reset_index(drop=True)
-        if df.empty:
-            return None, "The market feed contained no valid positive closing prices."
-        return df, None
-    except Exception as e:
-        return None, f"{type(e).__name__}: {e}"
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
 
 
 @ttl_cache(lambda res: FAIL_TTL if res[0] is None else 3600)
@@ -84,40 +58,22 @@ def realised_vol(df, window=30):
     return value if np.isfinite(value) else float("nan")
 
 
-<<<<<<< HEAD
 # ----------------------------------------------------------------------------- multi-provider layer
 @ttl_cache(lambda res: FAIL_TTL if res.demo else OK_TTL, maxsize=64)
 def get_market_data(ticker: str, alt_ticker: str, period: str, source: str, nonce: int = 0):
     """Normalised provider data (``FetchResult``) or a clearly flagged synthetic demo series."""
-=======
-# Multi-provider data layer, used by the Market Hub.
-from api import providers  # noqa: E402
-
-
-@st.cache_data(ttl=300, show_spinner=False)
-def get_market_data(ticker: str, alt_ticker: str, period: str, source: str, nonce: int = 0):
-    """Return normalized provider data or a clearly flagged synthetic demo series."""
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
     return providers.fetch_best(ticker, alt_ticker, period, source)
 
 
 @ttl_cache(lambda res: FAIL_TTL if res[0] is None else 3600)
 def get_risk_free_any(nonce: int = 0):
-<<<<<<< HEAD
     """(rate, source label, error), using FRED or Yahoo where available."""
-=======
-    """Return (rate, source label, error), using FRED or Yahoo where available."""
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
     return providers.fetch_risk_free()
 
 
 @ttl_cache(lambda res: FAIL_TTL if res[0] is None else 600)
 def get_option_chain(ticker: str, nonce: int = 0):
-<<<<<<< HEAD
     """Nearest-expiry Yahoo option chain when available."""
-=======
-    """Return the nearest-expiry Yahoo option chain when available."""
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
     return providers.fetch_option_chain(ticker)
 
 

@@ -1,12 +1,8 @@
-<<<<<<< HEAD
 """Shared LatticeLab UI helpers (design system).
 
 Principles: native Streamlit elements first (theme-aware, accessible, cheap to render); at most one bordered
 metric row per section; plain-text page headers; HTML only for small chips/banners, always escaped.
 """
-=======
-"""Shared LatticeLab UI helpers and styling."""
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
 from __future__ import annotations
 
 import base64
@@ -27,40 +23,12 @@ DISCLAIMER = ("This application is developed for educational, research, and demo
               "considered financial, investment, legal, medical, or professional advice. Users should consult "
               "qualified professionals before making decisions based on the results provided by this application. "
               "The developer assumes no responsibility for actions taken based on information produced by this platform.")
-<<<<<<< HEAD
 ACCENT, ACCENT2, WARN = "#6C5CE7", "#00B8B3", "#E8618C"
 PALETTE = [ACCENT, ACCENT2, WARN, "#E0A526", "#2F80ED", "#2EB67D"]
 
 
 def esc(value) -> str:
     return _html.escape(str(value), quote=True)
-=======
-ACCENT, ACCENT2, WARN = "#6C5CE7", "#00CEC9", "#FD79A8"
-PALETTE = [ACCENT, ACCENT2, WARN, "#FDCB6E", "#0984E3", "#55EFC4"]
-
-CSS = f"""<style>
-:root {{ --acc:{ACCENT}; --acc2:{ACCENT2}; }}
-.block-container {{ padding-top:1.55rem; max-width:1420px; }}
-html, body, [class*="st-"] {{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif; }}
-.hero {{ padding:2.1rem 2rem; border-radius:24px; color:#fff; background:linear-gradient(120deg,#17143b,#5145c8 57%,#00a9a0 130%); margin-bottom:1.25rem; box-shadow:0 14px 36px -18px rgba(45,27,105,.7); position:relative; overflow:hidden; }}
-.hero::after {{ content:""; position:absolute; right:-50px; top:-90px; width:270px; height:270px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.2),transparent 70%); pointer-events:none; }}
-.hero h1 {{ font-size:clamp(1.8rem,4vw,3rem); margin:0 0 .35rem; color:#fff; letter-spacing:-.03em; }} .hero p {{ font-size:1.05rem; opacity:.93; margin:.2rem 0; color:#fff; }}
-.kpi,.card {{ border:1px solid rgba(128,128,160,.25); border-radius:17px; padding:1rem 1.1rem; background:rgba(128,128,160,.07); height:100%; transition:transform .15s ease,border-color .15s ease; }}
-.kpi:hover {{ transform:translateY(-2px); border-color:var(--acc); }} .kpi .l {{ font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; opacity:.7; }} .kpi .v {{ font-size:clamp(1.25rem,2vw,1.8rem); font-weight:750; color:var(--acc); line-height:1.3; overflow-wrap:anywhere; }} .kpi .s {{ font-size:.8rem; opacity:.7; }}
-.card h4 {{ margin:.1rem 0 .45rem; }} .card:hover {{ border-color:var(--acc2); }} .insight-card {{ border:1px solid rgba(108,92,231,.35); background:linear-gradient(110deg,rgba(108,92,231,.12),rgba(0,206,201,.09)); border-radius:17px; padding:1.1rem 1.25rem; margin:.9rem 0; line-height:1.7; }} .eyebrow {{ font-size:.72rem; font-weight:750; letter-spacing:.11em; color:{ACCENT}; }}
-.disclaimer {{ border-left:4px solid {WARN}; background:rgba(253,121,168,.10); padding:.8rem 1rem; border-radius:8px; font-size:.82rem; margin-top:1.5rem; }}
-.pill {{ display:inline-block; padding:.15rem .6rem; border-radius:999px; font-size:.75rem; background:rgba(108,92,231,.18); color:var(--acc); margin:0 .25rem .25rem 0; }} .flow {{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:stretch; }} .flow .step {{ flex:1 1 180px; border-radius:14px; padding:.9rem; text-align:center; background:rgba(108,92,231,.12); border:1px solid rgba(108,92,231,.35); }} .flow .arrow {{ align-self:center; font-size:1.4rem; opacity:.6; }}
-.section-title {{ margin:1.2rem 0 .2rem; font-size:1.15rem; font-weight:700; }} .section-sub {{ opacity:.72; font-size:.88rem; }} .badge {{ display:inline-block; padding:.12rem .6rem; border-radius:999px; font-size:.74rem; font-weight:600; margin:0 .3rem .3rem 0; border:1px solid rgba(128,128,160,.35); background:rgba(128,128,160,.12); }} .badge.live,.badge.ok {{ background:rgba(0,184,148,.14); color:#00866c; }} .badge.demo {{ background:rgba(253,203,110,.2); color:#9a6500; }} .badge.off {{ opacity:.65; }} .badge.err {{ background:rgba(253,121,168,.16); color:#d6336c; }} .badge.info {{ background:rgba(108,92,231,.14); color:var(--acc); }}
-.banner {{ border-radius:12px; padding:.7rem 1rem; margin:.4rem 0 .8rem; font-size:.9rem; border:1px solid rgba(128,128,160,.3); }} .banner.live {{ background:rgba(0,184,148,.1); }} .banner.demo {{ background:rgba(253,203,110,.16); }} .banner.warn {{ background:rgba(253,121,168,.1); }} .banner.info {{ background:rgba(108,92,231,.09); }} .entity {{ border:1px solid rgba(128,128,160,.28); border-radius:18px; padding:1.1rem 1.3rem; margin:.6rem 0 1rem; background:linear-gradient(135deg,rgba(108,92,231,.1),rgba(0,206,201,.07)); }} .entity .meta {{ font-size:.88rem; opacity:.82; }}
-.profile-wrap {{ display:flex; justify-content:center; margin:.25rem 0 1.2rem; }} .profile-photo {{ width:190px; height:190px; object-fit:cover; object-position:center 30%; border-radius:50%; border:5px solid white; box-shadow:0 10px 35px rgba(55,45,130,.25); }}
-.stButton>button,.stDownloadButton>button,.stLinkButton>a {{ border-radius:11px; font-weight:650; min-height:2.6rem; }} .stTabs [data-baseweb="tab-list"] {{ gap:.3rem; flex-wrap:wrap; }} .stTabs [data-baseweb="tab"] {{ border-radius:10px 10px 0 0; padding:.5rem .85rem; }} [data-testid="stSidebar"] {{ border-right:1px solid rgba(128,128,160,.2); }} :focus-visible {{ outline:2px solid var(--acc)!important; outline-offset:2px; }}
-@media (prefers-reduced-motion:reduce) {{ .kpi,.card {{ transition:none!important; }} }} @media(max-width:700px) {{ .block-container {{ padding-left:1rem; padding-right:1rem; }} .hero {{ padding:1.4rem 1.1rem; }} .flow .arrow {{ display:none; }} }}
-</style>"""
-
-
-def setup(page_title: str | None = None):
-    st.markdown(CSS, unsafe_allow_html=True)
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
 
 
 def fmt(value, n=4):
@@ -128,7 +96,6 @@ def banner(kind, title, body=""):
 
 
 def kpi(col, label, value, sub=""):
-<<<<<<< HEAD
     """One metric (native ``st.metric``) with an optional muted line, inside a thin border."""
     with col.container(border=True):
         st.metric(label, value)
@@ -142,9 +109,6 @@ def kpis(items, n=None):
     for col, item in zip(cols, items):
         kpi(col, *item)
     return cols
-=======
-    col.markdown(f'<div class="kpi"><div class="l">{label}</div><div class="v">{value}</div><div class="s">{sub}</div></div>', unsafe_allow_html=True)
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
 
 
 def card(col, title, body):
@@ -157,7 +121,6 @@ def card(col, title, body):
 def flow(steps):
     parts = []
     for i, (title, description) in enumerate(steps):
-<<<<<<< HEAD
         parts.append(f'<div class="step"><b>{esc(title)}</b><br><span style="opacity:.8">{esc(description)}</span></div>')
         if i < len(steps) - 1:
             parts.append('<div class="arrow">➜</div>')
@@ -166,62 +129,10 @@ def flow(steps):
 
 def entity_card(row: dict, extra_badges=()):
     """Compact one-block summary of the selected exchange / firm."""
-=======
-        parts.append(f'<div class="step"><b>{title}</b><br><span style="font-size:.85rem;opacity:.8">{description}</span></div>')
-        if i < len(steps) - 1:
-            parts.append('<div class="arrow">➜</div>')
-    st.markdown(f'<div class="flow">{"".join(parts)}</div>', unsafe_allow_html=True)
-
-
-def pdf_viewer(path: Path, height=720):
-    encoded = base64.b64encode(path.read_bytes()).decode()
-    st.markdown(f'<iframe src="data:application/pdf;base64,{encoded}" width="100%" height="{height}" style="border:1px solid rgba(128,128,160,.3);border-radius:12px"></iframe>', unsafe_allow_html=True)
-
-
-def param_sidebar(prefix="g", defaults=None, show_N=True):
-    values = dict(S0=100.0, K=100.0, r=5.0, sigma=20.0, T=0.25, N=100)
-    if defaults:
-        values.update(defaults)
-    with st.sidebar:
-        st.markdown("### ⚙️ Model inputs")
-        S0 = st.number_input("Spot price S₀", 1.0, 10000.0, float(values["S0"]), 1.0, key=f"{prefix}_S0")
-        K = st.number_input("Strike K", 1.0, 10000.0, float(values["K"]), 1.0, key=f"{prefix}_K")
-        r = st.slider("Risk-free rate r (%)", 0.0, 15.0, float(values["r"]), 0.25, key=f"{prefix}_r") / 100
-        sg = st.slider("Volatility σ (%)", 1.0, 120.0, float(values["sigma"]), 1.0, key=f"{prefix}_sg") / 100
-        T = st.slider("Maturity T (years)", 0.05, 5.0, float(values["T"]), 0.05, key=f"{prefix}_T")
-        N = st.slider("Tree steps N", 3, 500, int(values["N"]), 1, key=f"{prefix}_N") if show_N else int(values["N"])
-    st.session_state["_last_inputs"] = dict(S0=S0, K=K, r=r, sigma=sg, T=T, N=N)
-    return S0, K, r, sg, T, N
-
-
-def fmt(value, n=4):
-    return f"{value:,.{n}f}"
-
-
-def esc(value) -> str:
-    return _html.escape(str(value), quote=True)
-
-
-def badge(text, kind="") -> str:
-    return f'<span class="badge {esc(kind)}">{esc(text)}</span>'
-
-
-def section(title, subtitle=""):
-    sub = f'<p class="section-sub">{esc(subtitle)}</p>' if subtitle else ""
-    st.markdown(f'<div class="section-title">{esc(title)}</div>{sub}', unsafe_allow_html=True)
-
-
-def banner(kind, title, body=""):
-    st.markdown(f'<div class="banner {esc(kind)}"><b>{esc(title)}</b> {esc(body)}</div>', unsafe_allow_html=True)
-
-
-def entity_card(row: dict, extra_badges=()):
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
     badges = [badge(row.get("segment", ""), "info"), badge(row.get("country", "")), badge(row.get("group", ""))]
     if row.get("proxy_type"):
         badges.append(badge(row["proxy_type"]))
     badges.extend(extra_badges)
-<<<<<<< HEAD
     meta = [f"<b>Products:</b> {esc(row.get('products', ''))}"]
     if row.get("notes"):
         meta.append(esc(row["notes"]))
@@ -258,8 +169,3 @@ def run_in_studio(spot: float, vol: float, rate: float, kind: str = "call", **ex
     from . import state
     state.update(S0=spot, K=spot, r=rate, sigma=vol, T=0.25, N=100, kind=kind, style="European", lattice="Binomial", **extra)
     st.switch_page("views/price.py")
-=======
-    notes = f'<div class="meta">{esc(row["notes"])}</div>' if row.get("notes") else ""
-    api = f'<div class="meta">🔌 Official API: {esc(row["broker_api"])}</div>' if row.get("broker_api") and row.get("connector") != "alpaca" else ""
-    st.markdown(f'<div class="entity"><h3>{esc(row["name"])}</h3><div>{"".join(badges)}</div><div class="meta"><b>Products:</b> {esc(row.get("products", ""))}</div>{notes}{api}</div>', unsafe_allow_html=True)
->>>>>>> cd6cb1beac15b47ecf211396834b41ccb4f0f6a8
