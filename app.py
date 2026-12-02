@@ -1,15 +1,23 @@
 """LatticeLab — Streamlit application entry point."""
 import streamlit as st
 from utils import assistant, ui
+from utils.layout import apply_global_layout
 
-st.set_page_config(page_title="LatticeLab | Explainable Option Pricing", page_icon="🌳", layout="wide",
-                   initial_sidebar_state="expanded")
+st.set_page_config(
+    page_title="LatticeLab | Explainable Option Pricing",
+    page_icon="🌳",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 ui.setup()
+apply_global_layout()
 
 pages = {
     "Workspace": [
         st.Page("pages/1_Home.py", title="Market Overview", icon="🏠", default=True),
         st.Page("pages/2_Live_Market_Studio.py", title="Live Simulation & Markets", icon="📈"),
+        # Register the simulation as a first-class page so st.switch_page can navigate to it.
+        st.Page("pages/2_Live_Simulation.py", title="Option Simulation", icon="🧪"),
         st.Page("pages/11_Analytics.py", title="Advanced Analytics", icon="📊"),
         st.Page("pages/12_Ask_the_Model.py", title="Ask LatticeLab", icon="🤖"),
     ],
