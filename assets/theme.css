@@ -1,0 +1,68 @@
+/* LatticeLab design system - one small stylesheet, theme-neutral (translucent greys + inherited text colour),
+   so it works unchanged in Streamlit's light and dark themes. */
+:root { --ll-acc:#6C5CE7; --ll-acc2:#00B8B3; --ll-line:rgba(128,128,160,.28); --ll-soft:rgba(128,128,160,.08); --ll-r:12px; }
+
+[data-testid="stMainBlockContainer"] { max-width:1180px; padding-top:4rem; padding-bottom:2rem; }
+[data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li { line-height:1.6; overflow-wrap:anywhere; }
+[data-testid="stSidebar"] { border-right:1px solid var(--ll-line); }
+[data-testid="stSidebarHeader"] { padding-bottom:.25rem; }
+:focus-visible { outline:2px solid var(--ll-acc) !important; outline-offset:2px; }
+
+/* page header: one per page, plain text - no card, no gradient */
+.ll-page { margin:0 0 1rem; }
+.ll-page h1 { font-size:1.75rem; font-weight:750; letter-spacing:-.02em; margin:0; padding:0; line-height:1.25; }
+.ll-page p  { margin:.2rem 0 0; opacity:.72; font-size:.95rem; }
+
+/* sections */
+.ll-section { font-size:1.02rem; font-weight:700; margin:1.3rem 0 .15rem; }
+.ll-sub { opacity:.7; font-size:.86rem; margin:0 0 .5rem; }
+
+/* metrics (native st.metric inside a bordered container) */
+[data-testid="stMetricLabel"] p { font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; opacity:.72; }
+[data-testid="stMetricValue"] { font-weight:700; font-size:clamp(1.15rem,1.9vw,1.55rem); overflow-wrap:anywhere; }
+[data-testid="stMetric"] { min-width:0; }
+
+/* controls */
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button, [data-testid="stLinkButton"] a { border-radius:10px; font-weight:600; }
+[data-testid="stNumberInput"] label p, [data-testid="stSelectbox"] label p { font-size:.8rem; opacity:.8; }
+[data-testid="stTabs"] [role="tablist"] { gap:.2rem; flex-wrap:wrap; }
+[data-testid="stExpander"] { border-radius:var(--ll-r); }
+[data-testid="stDataFrame"], [data-testid="stTable"] { max-width:100%; }
+[data-testid="stHorizontalBlock"] { gap:.75rem; }
+
+/* chips & banners */
+.ll-badge { display:inline-block; padding:.1rem .55rem; border-radius:999px; font-size:.72rem; font-weight:650; margin:0 .3rem .25rem 0;
+            border:1px solid var(--ll-line); background:var(--ll-soft); white-space:nowrap; }
+.ll-badge.live, .ll-badge.ok { background:rgba(0,184,148,.14); color:#00866c; border-color:rgba(0,184,148,.35); }
+.ll-badge.demo { background:rgba(253,203,110,.22); color:#9a6500; border-color:rgba(253,203,110,.5); }
+.ll-badge.off  { opacity:.6; }
+.ll-badge.err  { background:rgba(253,121,168,.16); color:#d6336c; }
+.ll-badge.info { background:rgba(108,92,231,.14); color:var(--ll-acc); border-color:rgba(108,92,231,.35); }
+.ll-banner { border-radius:10px; padding:.55rem .85rem; margin:.2rem 0 .8rem; font-size:.88rem; border:1px solid var(--ll-line); border-left-width:4px; }
+.ll-banner.live { border-left-color:#00b894; } .ll-banner.demo { border-left-color:#fdcb6e; background:rgba(253,203,110,.12); }
+.ll-banner.warn { border-left-color:#fd79a8; background:rgba(253,121,168,.08); } .ll-banner.info { border-left-color:var(--ll-acc); }
+
+/* overview hero (the only gradient on the site) */
+.ll-hero { padding:1.4rem 1.6rem; border-radius:16px; color:#fff; margin-bottom:1rem;
+           background:linear-gradient(120deg,#17143b,#4a3fc4 60%,#0a9d98 135%); }
+.ll-hero h1 { color:#fff; font-size:clamp(1.6rem,3.4vw,2.2rem); margin:0 0 .2rem; letter-spacing:-.02em; padding:0; }
+.ll-hero p { color:#fff; opacity:.9; margin:.1rem 0; }
+
+/* market entity strip, profile, footer */
+.ll-entity { border:1px solid var(--ll-line); border-radius:var(--ll-r); padding:.7rem .95rem; margin:.4rem 0 .8rem; background:var(--ll-soft); }
+.ll-entity .name { font-weight:700; font-size:1rem; margin-right:.5rem; } .ll-entity .meta { font-size:.84rem; opacity:.8; margin-top:.25rem; }
+.ll-profile { display:flex; justify-content:center; margin:.25rem 0 1rem; }
+.ll-profile img { width:150px; height:150px; object-fit:cover; object-position:center 30%; border-radius:50%; border:4px solid rgba(128,128,160,.25); }
+.ll-pill { display:inline-block; padding:.12rem .6rem; border-radius:999px; font-size:.76rem; background:rgba(108,92,231,.15); color:var(--ll-acc); margin:0 .25rem .25rem 0; }
+.ll-flow { display:flex; gap:.5rem; flex-wrap:wrap; align-items:stretch; }
+.ll-flow .step { flex:1 1 170px; border-radius:var(--ll-r); padding:.7rem; text-align:center; background:rgba(108,92,231,.1); border:1px solid rgba(108,92,231,.3); font-size:.9rem; }
+.ll-flow .arrow { align-self:center; opacity:.5; }
+.ll-footer { font-size:.78rem; opacity:.7; margin-top:2rem; }
+
+@media (max-width:900px) {
+  [data-testid="stHorizontalBlock"] { flex-wrap:wrap; }
+  [data-testid="stColumn"], [data-testid="column"] { min-width:min(100%,170px) !important; flex:1 1 170px !important; }
+  [data-testid="stMainBlockContainer"] { padding-left:1rem; padding-right:1rem; padding-top:3.5rem; }
+  .ll-flow .arrow { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }

@@ -1,14 +1,19 @@
 """Generate the 15-slide deck.  python ppt/build_ppt.py  (+ PDF via LibreOffice if available)"""
-import io, subprocess, sys, pathlib
+import io
+import pathlib
+import subprocess
+import sys
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from pptx import Presentation
-from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
+from pptx.util import Inches, Pt
+
 from utils import pricing as P
 
 BG, ACC, ACC2, TXT, MUTE = RGBColor(0x14, 0x12, 0x2B), RGBColor(0x6C, 0x5C, 0xE7), RGBColor(0x00, 0xCE, 0xC9), RGBColor(255, 255, 255), RGBColor(0xB8, 0xB5, 0xD6)

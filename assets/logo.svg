@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="48" viewBox="0 0 220 48" role="img" aria-label="LatticeLab">
+  <g stroke="#8E84F0" stroke-width="1.6" fill="none" stroke-linecap="round">
+    <path d="M6 24 L18 12 M6 24 L18 36 M18 12 L30 4 M18 12 L30 22 M18 36 L30 26 M18 36 L30 44"/>
+  </g>
+  <g fill="#6C5CE7"><circle cx="6" cy="24" r="3.4"/><circle cx="18" cy="12" r="3.4"/><circle cx="18" cy="36" r="3.4"/></g>
+  <g fill="#00B8B3"><circle cx="30" cy="4" r="3"/><circle cx="30" cy="22" r="3"/><circle cx="30" cy="26" r="3"/><circle cx="30" cy="44" r="3"/></g>
+  <text x="44" y="31" font-family="-apple-system,'Segoe UI',Inter,Roboto,Arial,sans-serif" font-size="22" font-weight="700" fill="#6C5CE7" letter-spacing="-0.5">Lattice<tspan fill="#00B8B3">Lab</tspan></text>
+</svg>

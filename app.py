@@ -1,34 +1,27 @@
-"""LatticeLab – entry point / router. Run:  streamlit run app.py"""
+"""LatticeLab - app shell: page config, one stylesheet, grouped navigation, sidebar assistant, footer.
+
+Each page is a script in ``views/``; Streamlit executes only the selected one, so nothing runs in the background.
+"""
 import streamlit as st
-from utils import ui, assistant
 
-st.set_page_config(page_title="LatticeLab – Option Pricing AI Lab", page_icon="🌳", layout="wide",
-                   initial_sidebar_state="expanded")
+from utils import assistant, ui
+
+st.set_page_config(page_title=f"{ui.APP_NAME} · Option pricing", page_icon="🌳", layout="wide",
+                   initial_sidebar_state="auto",
+                   menu_items={"About": f"{ui.APP_NAME} v{ui.VERSION} – {ui.TAGLINE}"})
 ui.setup()
+st.logo(str(ui.ROOT / "assets" / "logo.svg"), size="large")
 
-pages = {
-    "Explore": [
-        st.Page("pages/1_Home.py", title="Home", icon="🏠", default=True),
-        st.Page("pages/2_Live_Simulation.py", title="Live Simulation", icon="🧪"),
-        st.Page("pages/3_Explainability.py", title="Explainability", icon="🔍"),
-        st.Page("pages/13_Market_Hub.py", title="Market Hub", icon="🌍"),
-        st.Page("pages/4_Real_Time_Data.py", title="Real-Time Data", icon="📡"),
-        st.Page("pages/11_Analytics.py", title="Advanced Analytics", icon="📊"),
-        st.Page("pages/12_Ask_the_Model.py", title="Ask the Model", icon="💬"),
-    ],
-    "Learn & Read": [
-        st.Page("pages/5_Learn.py", title="How the Model Works", icon="🎓"),
-        st.Page("pages/6_Research_Report.py", title="Research Report", icon="📄"),
-        st.Page("pages/7_Presentation.py", title="Presentation", icon="🎞️"),
-    ],
-    "Project": [
-        st.Page("pages/8_About_Developer.py", title="About Developer", icon="👤"),
-        st.Page("pages/9_Contact.py", title="Contact", icon="✉️"),
-        st.Page("pages/10_Documentation.py", title="Documentation", icon="📚"),
-    ],
-}
-nav = st.navigation(pages)
-with st.sidebar:
-    st.caption("🌳 **LatticeLab** · v1.1.0 · educational use only")
-assistant.render_sidebar(nav.title)      # AI assistant: available on every page, aware of the page + current market/inputs
+nav = st.navigation({
+    "Explore": [st.Page("views/overview.py", title="Overview", icon=":material/home:", default=True),
+                st.Page("views/markets.py", title="Markets", icon=":material/public:")],
+    "Model": [st.Page("views/price.py", title="Price", icon=":material/calculate:"),
+              st.Page("views/analyze.py", title="Analyze", icon=":material/monitoring:"),
+              st.Page("views/ask.py", title="Ask", icon=":material/forum:")],
+    "Reference": [st.Page("views/learn.py", title="Learn", icon=":material/school:"),
+                  st.Page("views/research.py", title="Research", icon=":material/description:"),
+                  st.Page("views/about.py", title="About & Contact", icon=":material/person:")],
+})
+assistant.render_sidebar(nav.title)
 nav.run()
+ui.footer()

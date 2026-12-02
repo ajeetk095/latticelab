@@ -1,8 +1,10 @@
 """AI assistant for non-technical users - dynamic scope (page + market + model inputs/outputs).
 
 Two engines, same interface:
-  * LLM mode   - used when an ``[llm]`` key is configured (Anthropic Messages API, or any OpenAI-compatible
-                 chat-completions endpoint). The model only sees a compact JSON context built by the app.
+  * AI mode    - providers are tried in order: OpenRouter -> NVIDIA NIM -> legacy ``[llm]`` (Anthropic Messages
+                 API or any OpenAI-compatible endpoint). A provider that fails (rate limit, quota, outage) is put
+                 on a short cool-down so the next question goes straight to the next provider. The model only sees
+                 a compact JSON context built by the app.
   * Rules mode - always available, offline, no key. Plain-language glossary + page guide + scenario narrator,
                  falling back to the original ``explain.ask`` knowledge base.
 
@@ -10,12 +12,15 @@ Safety: educational framing, no investment advice, numbers only from the supplie
 message cap, input length cap, timeouts, secrets never echoed. Any LLM failure silently degrades to rules mode.
 """
 from __future__ import annotations
+
 import json
 import re
+import time
 
 import requests
 
-from . import config, explain as E
+from . import config
+from . import explain as E
 
 MAX_Q_CHARS = 1000
 MAX_HISTORY = 8
@@ -23,17 +28,14 @@ DEFAULT_MAX_TURNS = 30
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 
 PAGE_GUIDE = {
-    "Home": "The landing page. It shows the headline pricing results for a standard example (stock at 100, strike 100, 3 months, 20% volatility) so you can see what the model produces.",
-    "Live Simulation": "A playground. Type in a stock price, strike, interest rate, volatility and time, and the model returns the fair price of a call or put plus its risk numbers (the 'Greeks'). You can also upload a CSV of many scenarios.",
-    "Explainability": "Shows WHICH input moved the option price and by how much (waterfall chart), how sensitive the price is to each input, and a what-if tester.",
-    "Real-Time Data": "Pulls the latest price history for one ticker, estimates its volatility, and prices an option on it. Falls back to demo data if the internet feed is unavailable.",
-    "Market Hub": "Pick a market or firm from the lists, pull live data for it (or demo data), then run the pricing model on that data. Start at the top: Segment, then Country, then Market/Firm. Use 'Fetch fresh data' to refresh and 'Reset' to start over.",
-    "Advanced Analytics": "Deeper checks: how fast the model converges to the textbook formula, price across strikes, a delta-hedging simulation, Asian options, and error statistics.",
-    "Ask the Model": "A full-page chat with the assistant about the pricing model and your current scenario.",
-    "How the Model Works": "A beginner walk-through from inputs to price, with a small interactive price tree.",
-    "Research Report": "The original coursework report and its conclusions.",
-    "Presentation": "The 15-slide deck summarising the project.",
-    "About Developer": "About the author.", "Contact": "A form to message the developer.", "Documentation": "Install, structure, model details, data sources and troubleshooting.",
+    "Overview": "The landing page. It shows the latest price of a market, its recent volatility, and what the model says a 3-month at-the-money call and put are worth. Use the buttons to open either one in the Price studio.",
+    "Price": "The playground. Enter a stock price, strike, interest rate, volatility and time and the model returns the fair price of a call or put plus its risk numbers (the 'Greeks'). Switch section to compare scenarios side by side or upload a CSV of many scenarios.",
+    "Markets": "Pick an exchange, a brokerage firm, or type any ticker. The page pulls live data (or clearly labelled demo data), estimates volatility, and prices an option on it. Start at the top: Segment, then Country, then Market/Firm. 'Fetch fresh data' refreshes and 'Reset' starts over.",
+    "Analyze": "Deeper checks: convergence to the textbook formula, price across strikes with put-call parity, a delta-hedging simulation, Asian options, and Explain - which input moved the price (waterfall), sensitivities and a what-if tester.",
+    "Ask": "A full-page chat with the assistant about the pricing model and your current scenario.",
+    "Learn": "A beginner walk-through from inputs to price with a small interactive price tree, plus installation, model details, data sources, audit and deployment notes.",
+    "Research": "The original coursework report, its conclusions, and the 15-slide presentation.",
+    "About & Contact": "About the author, and a form to message the developer.",
 }
 
 GLOSSARY = [
@@ -183,25 +185,57 @@ Rules:
 CONTEXT (JSON, from the app):
 """
 
+OPENAI_DEFAULTS = {
+    "openrouter": ("OpenRouter", "https://openrouter.ai/api/v1", "meta-llama/llama-3.1-8b-instruct:free"),
+    "nvidia": ("NVIDIA NIM", "https://integrate.api.nvidia.com/v1", "meta/llama-3.1-8b-instruct"),
+}
+COOLDOWN_S = 60                       # a failing provider is skipped for this long
+HTTP_TIMEOUT = 25
+_cooldown: dict[str, float] = {}
+
+
+def _int(section, key, default):
+    try:
+        return int(config.get(section, key, default))
+    except (TypeError, ValueError):
+        return default
+
 
 def llm_settings():
+    """Legacy single-provider ``[llm]`` configuration (Anthropic, or any OpenAI-compatible endpoint)."""
     if not config.is_configured("llm"):
         return None
     provider = (config.get("llm", "provider", "anthropic") or "anthropic").lower()
     model = config.get("llm", "model", "claude-sonnet-5-5" if provider == "anthropic" else None)
     if not model:
         return None
-    try:
-        max_tokens = int(config.get("llm", "max_tokens", 600))
-    except (TypeError, ValueError):
-        max_tokens = 600
-    try:
-        max_turns = int(config.get("llm", "max_turns", DEFAULT_MAX_TURNS))
-    except (TypeError, ValueError):
-        max_turns = DEFAULT_MAX_TURNS
-    return {"provider": provider, "model": model, "max_tokens": max(100, min(max_tokens, 2000)),
+    return {"provider": provider, "model": model, "name": "LLM",
+            "max_tokens": max(100, min(_int("llm", "max_tokens", 600), 2000)),
             "base_url": (config.get("llm", "base_url", "https://api.openai.com/v1") or "").rstrip("/"),
-            "max_turns": max(1, max_turns)}
+            "max_turns": max(1, _int("llm", "max_turns", DEFAULT_MAX_TURNS)),
+            "key_section": "llm"}
+
+
+def ai_providers() -> list[dict]:
+    """Configured AI providers in priority order: OpenRouter, NVIDIA NIM, legacy [llm]."""
+    out = []
+    max_tokens = max(100, min(_int("llm", "max_tokens", 600), 2000))
+    for section in ("openrouter", "nvidia"):
+        if config.is_configured(section):
+            name, base, model = OPENAI_DEFAULTS[section]
+            out.append({"provider": "openai", "name": name, "key_section": section, "max_tokens": max_tokens,
+                        "model": config.get(section, "model", model),
+                        "base_url": (config.get(section, "base_url", base) or base).rstrip("/"),
+                        "max_turns": max(1, _int("llm", "max_turns", DEFAULT_MAX_TURNS))})
+    legacy = llm_settings()
+    if legacy:
+        out.append(legacy)
+    return out
+
+
+def mode_label() -> str:
+    chain = ai_providers()
+    return f"AI mode · {chain[0]['name']}" + (f" (+{len(chain) - 1} fallback)" if len(chain) > 1 else "") if chain else "Offline guide mode"
 
 
 def _alternate(history, question):
@@ -221,15 +255,15 @@ def _alternate(history, question):
 def call_llm(question: str, ctx: dict, history, cfg: dict) -> str:
     system = SYSTEM_PROMPT + json.dumps(ctx, default=str)[:6000]
     msgs = _alternate(history, question)
-    key = config.get("llm", "api_key")
+    key = config.get(cfg.get("key_section", "llm"), "api_key")
     if cfg["provider"] == "anthropic":
-        r = requests.post(ANTHROPIC_URL, timeout=40,
+        r = requests.post(ANTHROPIC_URL, timeout=HTTP_TIMEOUT,
                           headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
                           json={"model": cfg["model"], "max_tokens": cfg["max_tokens"], "system": system, "messages": msgs})
         r.raise_for_status()
         text = "".join(b.get("text", "") for b in r.json().get("content", []) if b.get("type") == "text")
-    else:                                                    # OpenAI-compatible
-        r = requests.post(f"{cfg['base_url']}/chat/completions", timeout=40,
+    else:                                                    # OpenAI-compatible (OpenRouter, NVIDIA NIM, others)
+        r = requests.post(f"{cfg['base_url']}/chat/completions", timeout=HTTP_TIMEOUT,
                           headers={"Authorization": f"Bearer {key}", "content-type": "application/json"},
                           json={"model": cfg["model"], "max_tokens": cfg["max_tokens"],
                                 "messages": [{"role": "system", "content": system}] + msgs})
@@ -241,24 +275,34 @@ def call_llm(question: str, ctx: dict, history, cfg: dict) -> str:
     return text
 
 
-def respond(question: str, ctx: dict | None = None, history=()):
-    """Main entry. Returns (answer_markdown, mode) with mode in {'ai', 'rules'}."""
+def respond_ex(question: str, ctx: dict | None = None, history=()):
+    """Main entry. Returns (answer_markdown, mode, provider) with mode in {'ai', 'rules'}."""
     ctx = ctx or {}
     question = (question or "").strip()[:MAX_Q_CHARS]
     if not question:
-        return "Ask me anything about what's on your screen.", "rules"
-    cfg = llm_settings()
-    if cfg and not ADVICE_RE.search(question):
-        try:
-            return call_llm(question, ctx, history, cfg), "ai"
-        except Exception:
-            pass                                             # never leak the error (may contain URLs); degrade gracefully
-    return answer_rules(question, ctx), "rules"
+        return "Ask me anything about what's on your screen.", "rules", ""
+    if not ADVICE_RE.search(question):
+        now = time.monotonic()
+        for cfg in ai_providers():
+            if _cooldown.get(cfg["name"], 0) > now:
+                continue
+            try:
+                return call_llm(question, ctx, history, cfg), "ai", cfg["name"]
+            except Exception:
+                _cooldown[cfg["name"]] = now + COOLDOWN_S    # rate-limit / quota / outage -> try the next provider
+                # never surface the error text: it may contain URLs or key material
+    return answer_rules(question, ctx), "rules", ""
+
+
+def respond(question: str, ctx: dict | None = None, history=()):
+    """Backwards-compatible ``(answer, mode)`` wrapper around :func:`respond_ex`."""
+    ans, mode, _ = respond_ex(question, ctx, history)
+    return ans, mode
 
 
 def ask(question: str, model_args: dict | None = None, page: str | None = None):
-    """Drop-in replacement for ``explain.ask`` (string out) used by the 'Ask the Model' page."""
-    ctx = {"page": page or "Ask the Model", "model_override": model_args}
+    """Drop-in replacement for ``explain.ask`` (string out) used by the 'Ask' page."""
+    ctx = {"page": page or "Ask", "model_override": model_args}
     ans, _mode = respond(question, ctx)
     return ans
 
@@ -270,28 +314,27 @@ def set_context(key: str, value: dict):
 
 
 def render_sidebar(page_title: str):
-    """Persistent assistant in the sidebar of every page."""
+    """Persistent assistant in the sidebar of every page (collapsed by default, own fragment -> no page rerun)."""
     import streamlit as st
 
     @st.fragment
     def _panel(page):
-        cfg = llm_settings()
+        chain = ai_providers()
         used = st.session_state.get("ai_turns", 0)
-        limit = cfg["max_turns"] if cfg else DEFAULT_MAX_TURNS * 4
-        st.caption(("🟢 AI mode" if cfg else "⚪ Offline guide mode") + f" · {page}")
+        limit = chain[0]["max_turns"] if chain else DEFAULT_MAX_TURNS * 4
+        st.caption(("🟢 " if chain else "⚪ ") + mode_label() + f" · {page}")
         log = st.container()                       # filled last so new answers appear without a second rerun
         qa = st.columns(2)
         quick = None
-        if qa[0].button("Explain this page", key="ai_q1", use_container_width=True):
+        if qa[0].button("Explain this page", key="ai_q1", width="stretch"):
             quick = "Explain this page"
-        if qa[1].button("What do my numbers mean?", key="ai_q2", use_container_width=True):
+        if qa[1].button("What do my numbers mean?", key="ai_q2", width="stretch"):
             quick = "What does my result mean?"
-        with st.form("ai_form", clear_on_submit=True):
+        with st.form("ai_form", clear_on_submit=True, border=False):
             typed = st.text_input("Ask a question", max_chars=MAX_Q_CHARS, placeholder="e.g. What is volatility?",
                                   label_visibility="collapsed")
-            sent = st.form_submit_button("Ask", use_container_width=True)
-        cleared = st.button("Clear chat", key="ai_clear", use_container_width=True)
-        if cleared:
+            sent = st.form_submit_button("Ask", width="stretch")
+        if st.button("Clear chat", key="ai_clear", width="stretch", type="tertiary"):
             st.session_state.pop("ai_chat", None)
         chat = st.session_state.setdefault("ai_chat", [("assistant", "Hi! I can explain anything on this screen in plain language. "
                                                                     "Try a button above or type a question.")])
@@ -303,7 +346,7 @@ def render_sidebar(page_title: str):
                 with st.spinner("Thinking…"):
                     ans, _mode = respond(q, build_context(page, st.session_state), chat)
                 st.session_state["ai_turns"] = used + 1
-            chat = chat + [("user", q), ("assistant", ans)]
+            chat = (chat + [("user", q), ("assistant", ans)])[-40:]
             st.session_state["ai_chat"] = chat
         with log:
             for role, msg in chat[-6:]:
@@ -311,5 +354,5 @@ def render_sidebar(page_title: str):
                     st.markdown(msg)
 
     with st.sidebar:
-        with st.expander("🤖 AI Assistant", expanded=False):
+        with st.expander("AI assistant", expanded=False, icon=":material/smart_toy:"):
             _panel(page_title)

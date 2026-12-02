@@ -22,7 +22,7 @@ Then on GitHub: *Releases → Draft a new release → choose tag v1.0.0 → Publ
 1. Push the repo to GitHub (public or private).
 2. Go to https://share.streamlit.io → **New app**.
 3. Select the repository, branch `main`, main file `app.py`.
-4. *Advanced settings* → Python 3.11; paste optional secrets (see `streamlit_config/secrets.toml.example`).
+4. *Advanced settings* → Python 3.11; paste optional secrets (see `.streamlit/secrets.toml.example`).
 5. **Deploy**. Every `git push` to `main` auto-redeploys.
 
 ## 3. Hugging Face Spaces
@@ -61,5 +61,5 @@ Open http://localhost:8501.
 ## Checklist
 - [ ] Replace LinkedIn/GitHub URLs in `utils/ui.py`
 - [ ] (Optional) add SMTP secrets for the contact form
-- [ ] (Optional) add provider / LLM keys - see `streamlit_config/secrets.toml.example` (`[alpaca]`, `[polygon]`, `[twelvedata]`, `[fred]`, `[llm]`); on Docker/Render/Railway use the equivalent env vars (e.g. `ALPACA_KEY_ID`)
+- [ ] (Optional) add provider / LLM keys - see `.streamlit/secrets.toml.example` (`[alpaca]`, `[polygon]`, `[twelvedata]`, `[fred]`, `[llm]`); on Docker/Render/Railway use the equivalent env vars (e.g. `ALPACA_KEY_ID`)
 - [ ] Verify the Yahoo symbols in `data/markets_registry.csv` for the markets you care about (open Market Hub → pick the market → check the LIVE/DEMO badge)

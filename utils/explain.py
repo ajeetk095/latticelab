@@ -1,7 +1,8 @@
-"""Explainability + the rule-based 'Ask the Model' assistant (no external LLM / API key needed)."""
+"""Explainability + the rule-based 'Ask the Model' knowledge base (no external LLM / API key needed)."""
 from __future__ import annotations
-import math
+
 import numpy as np
+
 from . import pricing as P
 
 INPUTS = ["S0", "K", "r", "sigma", "T"]
@@ -23,45 +24,63 @@ def sensitivity(base: dict, name, grid, kind="call", american=False, N=100):
     f = price_fn(kind, american, N)
     out = []
     for g in grid:
-        args = dict(base); args[name] = g
+        args = dict(base)
+        args[name] = g
         out.append(f(**args))
     return np.array(out)
 
 
-def moneyness_label(S0, K):
+def moneyness_label(S0, K, kind=None):
+    """Plain-language moneyness. With ``kind`` the answer is specific ('in-the-money'); without it, both sides."""
     m = S0 / K
-    if m > 1.02: return "in-the-money (call) / out-of-the-money (put)"
-    if m < 0.98: return "out-of-the-money (call) / in-the-money (put)"
-    return "at-the-money"
+    if 0.98 <= m <= 1.02:
+        return "at-the-money"
+    itm_call = m > 1
+    if kind == "call":
+        return "in-the-money" if itm_call else "out-of-the-money"
+    if kind == "put":
+        return "out-of-the-money" if itm_call else "in-the-money"
+    return ("in-the-money (call) / out-of-the-money (put)" if itm_call
+            else "out-of-the-money (call) / in-the-money (put)")
 
 
-def interpret(S0, K, r, sigma, T, N, kind, american):
-    price = P.binomial(S0, K, r, sigma, T, N, kind, american)
+def interpret(S0, K, r, sigma, T, N, kind, american, price=None, g=None):
+    """Plain-language reading of one scenario.
+
+    ``price`` lets the caller supply the price of the *selected* lattice (e.g. trinomial) so the narrative
+    matches the headline number; Greeks and the accuracy check always use the binomial reference engine.
+    """
+    g = g or P.greeks(S0, K, r, sigma, T, N, kind, american)
+    price = g["price"] if price is None else price
     bs = P.black_scholes(S0, K, r, sigma, T, kind)
-    g = P.greeks(S0, K, r, sigma, T, N, kind, american)
     intrinsic = max(S0 - K, 0) if kind == "call" else max(K - S0, 0)
     tv = price - intrinsic
-    # "confidence": how close the lattice is to the analytical benchmark (a numerical-reliability score)
+    # Accuracy of the lattice against the analytical benchmark (European only: BS has no early exercise).
     rel_err = abs(price - bs) / max(bs, 1e-9) if not american else None
-    conf = None if rel_err is None else max(0.0, min(1.0, 1 - rel_err * 20))
-    lines = [f"The {'American' if american else 'European'} {kind} is {moneyness_label(S0, K)} "
+    conf = None if rel_err is None else max(0.0, min(1.0, 1 - rel_err * 20))   # legacy 0-1 score, kept for API stability
+    lines = [f"The {'American' if american else 'European'} {kind} is {moneyness_label(S0, K, kind)} "
              f"(S₀/K = {S0 / K:.2f}) and is worth **{price:.4f}**.",
              f"Intrinsic value is {intrinsic:.4f}; the remaining {tv:.4f} is time value that you pay for the chance "
-             f"the stock moves favourably before {T:.2f}y."]
+             f"the underlying moves favourably before {T:.2f}y."]
     d = g["delta"]
-    lines.append(f"Delta {d:+.3f}: a $1 move in the stock changes the option by roughly ${abs(d):.2f}; "
+    lines.append(f"Delta {d:+.3f}: a $1 move in the underlying changes the option by roughly ${abs(d):.2f}; "
                  f"a hedger would hold {-d:+.3f} shares per option sold.")
     lines.append(f"Vega {g['vega_1pct']:.3f} per vol-point: if volatility rises by 1 percentage point, the price rises by ~{g['vega_1pct']:.3f}.")
     rec = []
-    if tv / max(price, 1e-9) > 0.8: rec.append("Most of the price is time value – it decays quickly as expiry approaches.")
-    if abs(d) > 0.8: rec.append("Deep in/out of the money: behaves almost like the stock itself (or worthless).")
-    if sigma > 0.5: rec.append("Very high volatility – lattice needs larger N for accuracy.")
-    if N < 50: rec.append("N is small; increase N ≥ 100 for stable prices.")
+    if tv / max(price, 1e-9) > 0.8:
+        rec.append("Most of the price is time value – it decays quickly as expiry approaches.")
+    if abs(d) > 0.8:
+        rec.append("Deep in/out of the money: behaves almost like the underlying itself (or worthless).")
+    if sigma > 0.5:
+        rec.append("Very high volatility – the lattice needs a larger N for accuracy.")
+    if N < 50:
+        rec.append("N is small; increase N ≥ 100 for stable prices.")
     if american and kind == "put" and r > 0:
         eu = P.binomial(S0, K, r, sigma, T, N, "put", False)
         rec.append(f"Early-exercise premium: {price - eu:.4f} (American − European put).")
-    if not rec: rec.append("Inputs are in a numerically comfortable regime.")
-    return dict(price=price, bs=bs, greeks=g, intrinsic=intrinsic, time_value=tv, confidence=conf,
+    if not rec:
+        rec.append("Inputs are in a numerically comfortable regime.")
+    return dict(price=price, bs=bs, greeks=g, intrinsic=intrinsic, time_value=tv, confidence=conf, rel_error=rel_err,
                 summary=lines, recommendations=rec)
 
 

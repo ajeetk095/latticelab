@@ -1,63 +1,64 @@
 """Central, safe access to API keys / settings.
 
-Lookup order for ``get("alpaca", "key_id")``:
-  1. ``st.secrets["alpaca"]["key_id"]``      (preferred - the [alpaca] table in .streamlit/secrets.toml)
-  2. ``st.secrets["ALPACA_KEY_ID"]``         (flat key)
-  3. environment variable ``ALPACA_KEY_ID``  (Docker / Render / Railway / HF Spaces)
-
-Rules: secret values are NEVER returned to the UI, logged or put in error messages. The UI only
-ever asks ``is_configured(...)``. Works without Streamlit (tests) and without a secrets file.
+Lookup order: Streamlit secret section, flat Streamlit secret, then environment.
+Secret values are never displayed or logged.
 """
 from __future__ import annotations
+
 import os
 
-# provider -> keys that must all be present for it to count as "configured"
+# Default risk-free proxy used everywhere a live rate is unavailable (single source of truth).
+DEFAULT_RF = 0.045
+DEFAULT_VOL = 0.20
+
 REQUIRED = {
-    "alpaca": ("key_id", "secret_key"),
-    "polygon": ("api_key",),
-    "twelvedata": ("api_key",),
-    "fred": ("api_key",),
-    "llm": ("api_key",),
+    "alpaca": ("key_id", "secret_key"), "polygon": ("api_key",),
+    "twelvedata": ("api_key",), "fred": ("api_key",), "llm": ("api_key",),
+    "openrouter": ("api_key",), "nvidia": ("api_key",), "smtp": ("user", "password"),
 }
 LABELS = {"alpaca": "Alpaca", "polygon": "Polygon", "twelvedata": "Twelve Data",
-          "fred": "FRED (risk-free rate)", "llm": "AI assistant (LLM)"}
+          "fred": "FRED (risk-free rate)", "llm": "Legacy LLM", "openrouter": "OpenRouter",
+          "nvidia": "NVIDIA NIM", "smtp": "SMTP (contact form)"}
+# Groups used by the UI so that e.g. the Markets page only lists market-data connectors.
+DATA_PROVIDERS = ("alpaca", "polygon", "twelvedata", "fred")
+AI_PROVIDERS = ("openrouter", "nvidia", "llm")
 
 
 def _clean(v):
     if v is None:
         return None
-    s = str(v).strip()
-    if not s or s.upper().startswith(("YOUR", "REPLACE", "CHANGE", "<")) or set(s) <= {"x", "X", "*", "."}:
-        return None                       # empty or still the placeholder from the .example file
-    return s
+    value = str(v).strip()
+    if not value or value.upper().startswith(("YOUR", "REPLACE", "CHANGE", "<")) or set(value) <= {"x", "X", "*", "."}:
+        return None
+    return value
 
 
 def get(section: str, key: str, default=None):
     try:
         import streamlit as st
-        sec = st.secrets
+        secrets = st.secrets
         try:
-            val = _clean(sec[section][key])
-            if val is not None:
-                return val
+            value = _clean(secrets[section][key])
+            if value is not None:
+                return value
         except Exception:
             pass
         try:
-            val = _clean(sec[f"{section}_{key}".upper()])
-            if val is not None:
-                return val
+            value = _clean(secrets[f"{section}_{key}".upper()])
+            if value is not None:
+                return value
         except Exception:
             pass
     except Exception:
-        pass                              # no streamlit / no secrets file -> fall through to env
-    val = _clean(os.environ.get(f"{section}_{key}".upper()))
-    return val if val is not None else default
+        pass
+    value = _clean(os.environ.get(f"{section}_{key}".upper()))
+    return value if value is not None else default
 
 
 def is_configured(provider: str) -> bool:
-    return all(get(provider, k) for k in REQUIRED.get(provider, ()))
+    return all(get(provider, key) for key in REQUIRED.get(provider, ()))
 
 
-def status() -> dict:
-    """{provider: bool}. Safe to display (contains no secrets)."""
-    return {p: is_configured(p) for p in REQUIRED}
+def status(providers=None) -> dict:
+    """Which providers have credentials (booleans only - never the values)."""
+    return {p: is_configured(p) for p in (providers or REQUIRED)}

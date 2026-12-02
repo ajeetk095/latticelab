@@ -1,6 +1,6 @@
-import os, sys, pathlib
+import os
 from unittest import mock
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+
 from utils import assistant as A
 
 HUB = dict(name="Zerodha", country="India", segment="Brokerage", proxy_type="Home-market proxy", ticker="^NSEI", ticker_label="Nifty 50",
@@ -31,8 +31,9 @@ def test_no_false_glossary_triggers():
 
 
 def test_page_and_scenario_questions():
-    assert "Pick a market" in A.answer_rules("Explain this page", {"page": "Market Hub"})
-    s = A.answer_rules("What does my result mean?", {"hub": HUB, "page": "Market Hub"})
+    assert "Segment" in A.answer_rules("Explain this page", {"page": "Markets"})
+    assert all(A.PAGE_GUIDE[p] for p in ("Overview", "Price", "Markets", "Analyze", "Ask", "Learn", "Research", "About & Contact"))
+    s = A.answer_rules("What does my result mean?", {"hub": HUB, "page": "Markets"})
     assert "Zerodha" in s and "480.1234" in s and "not investment advice" in s.lower()
     s2 = A.answer_rules("interpret my scenario", {"model_override": HUB["model_args"]})
     assert "call" in s2.lower() and "worth" in s2
@@ -83,3 +84,49 @@ def test_input_is_capped():
     with mock.patch.dict(os.environ, {"LLM_API_KEY": ""}):
         assert A.respond("x" * 5000, {})[1] == "rules"
     assert A.respond("   ", {})[1] == "rules"
+
+
+# ---- provider chain (OpenRouter -> NVIDIA -> legacy [llm]) ---------------------------------------------------
+class _Resp:
+    def __init__(self, text):
+        self.text = text
+
+    def raise_for_status(self):
+        pass
+
+    def json(self):
+        return {"choices": [{"message": {"content": self.text}}]}
+
+
+def test_provider_order_and_fallback(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k1")
+    monkeypatch.setenv("NVIDIA_API_KEY", "k2")
+    assert [p["name"] for p in A.ai_providers()] == ["OpenRouter", "NVIDIA NIM"]
+    seen = []
+
+    def post(url, **kw):
+        seen.append(url)
+        if "openrouter" in url:
+            raise RuntimeError("429 secret-key-in-url")
+        return _Resp("from nvidia")
+    monkeypatch.setattr(A.requests, "post", post)
+    ans, mode, who = A.respond_ex("hello there", {})
+    assert (ans, mode, who) == ("from nvidia", "ai", "NVIDIA NIM")
+    # OpenRouter is now cooling down: next question goes straight to NVIDIA
+    seen.clear()
+    A.respond_ex("again", {})
+    assert all("openrouter" not in u for u in seen)
+
+
+def test_all_providers_failing_degrades_to_rules_without_leaking(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-secret")
+    monkeypatch.setattr(A.requests, "post", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("sk-secret leaked")))
+    ans, mode = A.respond("what is delta?", {})
+    assert mode == "rules" and "sk-secret" not in ans
+
+
+def test_advice_never_goes_to_llm(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setattr(A.requests, "post", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not call")))
+    _, mode = A.respond("Should I buy this stock?", {})
+    assert mode == "rules"

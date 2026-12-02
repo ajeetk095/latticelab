@@ -4,8 +4,10 @@ Source of truth: ``data/markets_registry.csv`` - edit that file to add/rename/re
 Pure pandas (no Streamlit) so it is unit-testable.
 """
 from __future__ import annotations
+
 from functools import lru_cache
 from pathlib import Path
+
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent

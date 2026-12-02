@@ -1,7 +1,10 @@
-import os, sys, pathlib
+import os
 from unittest import mock
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
-import numpy as np, pandas as pd, requests
+
+import numpy as np
+import pandas as pd
+import requests
+
 from api import providers as V
 from utils import config
 
@@ -27,7 +30,8 @@ def test_config_ignores_placeholders_and_reads_env():
         assert not config.is_configured("polygon")
         assert config.is_configured("fred")
         assert config.get("fred", "api_key") == "abc"
-    assert set(config.status()) == {"alpaca", "polygon", "twelvedata", "fred", "llm"}
+    assert set(config.status()) == {"alpaca", "polygon", "twelvedata", "fred", "llm", "openrouter", "nvidia", "smtp"}
+    assert set(config.status(config.DATA_PROVIDERS)) == {"alpaca", "polygon", "twelvedata", "fred"}
 
 
 def test_safe_err_never_leaks_key():

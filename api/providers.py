@@ -12,6 +12,7 @@ Connectors implemented
 Anything else (e.g. a broker's private API) must be added here as one more function + entry in CONNECTORS.
 """
 from __future__ import annotations
+
 import datetime as dt
 import math
 import re
@@ -94,9 +95,11 @@ def _days(period: str) -> int:
 
 # ----------------------------------------------------------------------------- connectors
 def fetch_yahoo(symbol: str, period: str = "6mo"):
+    if not re.fullmatch(r"[A-Za-z0-9^.\-=]{1,20}", symbol or ""):
+        return None, "invalid symbol"
     try:
         import yfinance as yf
-        df = yf.Ticker(symbol).history(period=period, auto_adjust=True)
+        df = yf.Ticker(symbol).history(period=period, auto_adjust=True, timeout=TIMEOUT)
         if df is None or df.empty:
             return None, "no data (bad symbol, market closed or rate-limited)"
         df = df.reset_index()
@@ -109,7 +112,7 @@ def fetch_alpaca(symbol: str, period: str = "6mo"):
     kid, sec = config.get("alpaca", "key_id"), config.get("alpaca", "secret_key")
     if not (kid and sec):
         return None, "keys not configured"
-    start = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=_days(period))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    start = (dt.datetime.now(dt.UTC) - dt.timedelta(days=_days(period))).strftime("%Y-%m-%dT%H:%M:%SZ")
     try:
         r = requests.get(f"https://data.alpaca.markets/v2/stocks/{symbol}/bars",
                          headers={"APCA-API-KEY-ID": kid, "APCA-API-SECRET-KEY": sec},
@@ -194,7 +197,7 @@ def plan(source: str, ticker: str, alt: str):
 
 def fetch_best(ticker: str, alt: str = "", period: str = "6mo", source: str = SRC_AUTO) -> FetchResult:
     errors: list[str] = []
-    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    now = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
     steps = plan(source, ticker, alt)
     if not steps and source in _KEYED:
         errors.append(f"{source}: needs a plain US-style ticker (e.g. SPY, AAPL); '{ticker}' is not supported by this source")

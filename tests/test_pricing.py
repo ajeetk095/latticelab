@@ -1,7 +1,7 @@
-import math, sys, pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 import pytest
-from utils import pricing as P, explain as E
+
+from utils import explain as E
+from utils import pricing as P
 
 A = dict(S0=100, K=100, r=.05, sigma=.2, T=.25)
 

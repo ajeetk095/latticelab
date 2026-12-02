@@ -1,89 +1,39 @@
-<div align="center">
+# LatticeLab
 
-# 🌳 LatticeLab
+**See the market. Price the possibility. Understand every risk.**
 
-**Interactive option-pricing lab: binomial & trinomial trees, Greeks, delta hedging, Asian options and explainability.**
+LatticeLab is an interactive, explainable derivative-pricing app built from the MScFE 620 Derivative Pricing Group Work Project #1 (Group 9450). It prices European and American options with binomial and trinomial lattices, explains the risk behind each number, and connects the model to live (or clearly labelled demo) market data. The engine is a numerical pricing model, not a trained ML model, and nothing here is investment advice.
 
-![Python](https://img.shields.io/badge/python-3.11-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-app-FF4B4B) ![Plotly](https://img.shields.io/badge/Plotly-charts-3F4F75) ![Docker](https://img.shields.io/badge/Docker-ready-2496ED) ![Tests](https://img.shields.io/badge/tests-34%20passing-brightgreen) ![License](https://img.shields.io/badge/license-MIT-green)
+![Overview](docs/screenshots/overview.png)
 
-![Home screenshot](assets/screenshot_home.png)
-</div>
+## What's in the app (8 pages, one input bar)
+| Page | What it does |
+|---|---|
+| **Overview** | Latest market observation, 3-month ATM call/put, volatility, one chart; open either option in *Price* |
+| **Markets** | Segment → Country → Market/Firm (100-entry registry) or any ticker; data, volatility + rate, pricing model, option-chain check, plain-English guide |
+| **Price** | One shared scenario → price, Greeks, value-vs-spot chart; compare up to 4 scenarios; batch-price a CSV |
+| **Analyze** | Convergence, strikes & put–call parity, delta hedging, Asian options, Shapley explainability, model-quality checks |
+| **Ask** | Chat about the model and your scenario (OpenRouter → NVIDIA NIM → legacy LLM, with an offline fallback) |
+| **Learn** | Beginner tour with an interactive tree, plus install, structure, model, data, audit, deployment docs |
+| **Research** | Original report, conclusions, 15-slide presentation, downloads |
+| **About & Contact** | Developer profile and contact form |
 
-> Based on **MScFE 620 Derivative Pricing – Group Work Project #1 (Group 9450)**: *Option Pricing with Binomial and Trinomial Trees, Put–Call Parity, Delta Hedging and Asian Options.*
-
-## ✨ Features
-- **Live Simulation** – manual inputs, CSV batch upload, multi-scenario comparison, Greeks, plain-language interpretation
-- **Explainability** – exact Shapley attribution, global importance, sensitivity, correlation, what-if
-- **Real-Time Data** – free Yahoo Finance data, caching, auto-refresh, automatic demo-mode fallback
-- **Advanced Analytics** – convergence vs Black–Scholes, strike study, hedging simulator, Asian option, error distribution
-- **Ask the Model** – built-in assistant (no API key)
-- **Learn**, **Research Report** (embedded PDF), **15-slide Presentation** (PPTX/PDF), **About**, **Contact**, **Documentation**
-- Responsive, light/dark friendly UI; prominent educational disclaimer on every page
-
-### 🆕 v1.1 additions
-- **🌍 Market Hub** – cascading dropdowns (Segment → Country → Market/Firm) over a 100-entry registry (30 exchanges + 70 brokerage firms, `data/markets_registry.csv`); live data with automatic Demo fallback; *Fetch fresh data* and *Reset* buttons; one-click simulation on the pricing model; live option-chain vs model check; CSV export.
-- **🔌 Multi-provider data layer** – Yahoo Finance (free), Alpaca, Polygon, Twelve Data, FRED; keys come from `.streamlit/secrets.toml` / env vars and are never displayed (`api/providers.py`, `utils/config.py`).
-- **🤖 AI Assistant** on every page (sidebar) – knows the current page, market and inputs; explains in plain language; offline guide mode by default, AI mode with an `[llm]` key (`utils/assistant.py`).
-- **🎨 Refreshed design layer** (`utils/ui.py`) – badges, status banners, entity cards, accessible focus states, reduced-motion support.
-- Secrets template: `streamlit_config/secrets.toml.example` → copy to `.streamlit/secrets.toml`.
-
-> ℹ️ This is a quantitative-finance project, **not supervised ML**: there is no dataset, so accuracy/F1/RMSE do not apply. Quality is measured by error vs Black–Scholes, parity residuals and no-arbitrage bounds.
-
-## 🚀 Installation
+## Run locally
 ```bash
-git clone REPOSITORY_URL && cd latticelab
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 streamlit run app.py
 ```
-Tests: `pytest -q` · Rebuild deck: `python ppt/build_ppt.py`
+Developers: `pip install -r requirements-dev.txt`, then `make test`, `make lint`, `make deck`.
+Optional provider keys go in `.streamlit/secrets.toml` (template: `.streamlit/secrets.toml.example`) or environment variables – never commit them. Remote AI availability depends on each provider's terms, quota and the model id you configure.
 
-## 🧭 Usage
-Open the sidebar → pick a page. Start with **Live Simulation**, then **Explainability**.
+## Architecture
+`app.py` is the shell (config, theme, grouped navigation, sidebar assistant, footer). Each page is a script in `views/`; Streamlit runs only the selected one. `utils/pricing.py` is the pure NumPy/SciPy engine (validated inputs); `utils/compute.py` memoises analytics with `st.cache_data`; `utils/state.py` holds the single shared scenario; `api/market.py` + `api/providers.py` fetch data through a TTL cache that never keeps failures for long. Details: `docs/ARCHITECTURE.md`. What changed and why: `docs/AUDIT.md` and `CHANGELOG.md`.
 
-## 🏗️ Architecture
-```mermaid
-flowchart LR
-  U[User] --> A[app.py router]
-  A --> P[pages/*]
-  P --> C[utils/pricing.py<br/>CRR · Boyle · Greeks · Hedge · Asian]
-  P --> X[utils/explain.py<br/>Shapley · sensitivity · assistant]
-  P --> M[api/market.py<br/>Yahoo Finance + demo fallback]
-```
+## Reference run
+At S₀=K=100, r=5 %, σ=20 %, T=0.25, N=100: European call/put **4.6050 / 3.3628**, call delta **0.5693**, put–call parity residual ≈ 0. Locked by the test-suite (`pytest`, 77 tests).
 
-## 🧰 Tech stack
-Python 3.11 · NumPy · SciPy · pandas · Streamlit · Plotly · yfinance · python-pptx · pytest · Docker
+## Roadmap
+1. Provider health telemetry and data-freshness thresholds. 2. Visual-regression tests on a staging deploy. 3. Reproducible model-validation notebook. 4. Dividend yield and stochastic-volatility models.
 
-## 📊 Results (S₀=K=100, r=5 %, σ=20 %, T=0.25, N=100)
-| Metric | Value |
-|---|---|
-| European call / put | 4.6050 / 3.3628 |
-| Delta call / put | 0.5693 / −0.4307 |
-| Vega | 19.62 per 1.00σ (0.196 per vol-pt) |
-| Black–Scholes call | 4.6150 (binomial error −0.010) |
-| American puts K=90…110 | 0.56, 1.58, 3.47, 6.43, 10.33 |
-| Asian put (MC, control variate) | ≈ 2.02 |
-
-Original binomial/American results are reproduced **exactly**; see *Documentation → Audit* for defects found in the source notebook/report (trinomial-European bug, invalid Asian value, synthetic hedging table) and how they were fixed.
-
-## ☁️ Deployment
-Step-by-step guides for GitHub, Streamlit Cloud, Hugging Face Spaces, Render, Railway, Replit and Docker: [`deployment.md`](deployment.md).
-```bash
-docker build -t ai-project .
-docker run -p 8501:8501 ai-project
-```
-
-## 📁 Structure
-`app.py` · `pages/` · `utils/` · `api/` · `ppt/` · `reports/` · `documentation/` · `data/` · `models/` · `assets/` · `streamlit_config/` · `tests/`
-
-## 📚 References
-- Cox, Ross & Rubinstein (1979), *Option pricing: a simplified approach*
-- Boyle (1986), *Option valuation using a three-jump process*
-- Black & Scholes (1973); Kemna & Vorst (1990) – geometric Asian
-- Hull, *Options, Futures and Other Derivatives*
-
-## ⚠️ Disclaimer
-This application is developed for educational, research, and demonstration purposes only. The predictions, insights, analyses, and recommendations generated by this system should not be considered financial, investment, legal, medical, or professional advice. Users should consult qualified professionals before making decisions based on the results provided by this application. The developer assumes no responsibility for actions taken based on information produced by this platform.
-
-## 👤 Author
-Ajeet Kumar · [ajeetk095@gmail.com](mailto:ajeetk095@gmail.com)
+Deployment targets: `documentation/deployment.md`. Educational/research use only; not financial, investment, legal or professional advice.
