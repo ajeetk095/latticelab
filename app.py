@@ -1,4 +1,4 @@
-"""LatticeLab - app shell: page config, one stylesheet, grouped navigation, sidebar assistant, footer.
+"""LatticeLab - app shell: page config, grouped navigation, page assistant, footer.
 
 Each page is a script in ``views/``; Streamlit executes only the selected one, so nothing runs in the background.
 """
@@ -22,6 +22,6 @@ nav = st.navigation({
                   st.Page("views/research.py", title="Research", icon=":material/description:"),
                   st.Page("views/about.py", title="About & Contact", icon=":material/person:")],
 })
-assistant.render_sidebar(nav.title)
 nav.run()
+assistant.render_assistant(nav.title)
 ui.footer()
